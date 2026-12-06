@@ -52,7 +52,7 @@ class AsyncListViewState<T> extends State<AsyncListView<T>> {
 
   Future<void> reload() async {
     final next = widget.load();
-    setState(() => _future = next);
+    setState(() { _future = next; });
     try {
       await next;
     } catch (_) {}

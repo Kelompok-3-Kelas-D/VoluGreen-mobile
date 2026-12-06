@@ -52,7 +52,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
     return [for (final a in res['results'] as List) Activity.fromJson(a as Map<String, dynamic>)];
   }
 
-  void _refresh() => setState(() => _future = _load());
+  void _refresh() => setState(() { _future = _load(); });
 
   @override
   Widget build(BuildContext context) {

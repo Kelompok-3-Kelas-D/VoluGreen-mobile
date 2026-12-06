@@ -69,7 +69,7 @@ class _OrganizerSummaryScreenState extends State<OrganizerSummaryScreen> {
   @override
   void didUpdateWidget(covariant OrganizerSummaryScreen old) {
     super.didUpdateWidget(old);
-    if (widget.active && !old.active) setState(() => _future = _load());
+    if (widget.active && !old.active) setState(() { _future = _load(); });
   }
 
   @override
@@ -81,12 +81,12 @@ class _OrganizerSummaryScreenState extends State<OrganizerSummaryScreen> {
           return const Center(child: CircularProgressIndicator());
         }
         if (snap.hasError) {
-          return ErrorState(message: '${snap.error}', onRetry: () => setState(() => _future = _load()));
+          return ErrorState(message: '${snap.error}', onRetry: () => setState(() { _future = _load(); }));
         }
         final s = snap.data!;
         final status = s['organization_status'] as String?;
         return RefreshIndicator(
-          onRefresh: () async => setState(() => _future = _load()),
+          onRefresh: () async => setState(() { _future = _load(); }),
           child: ListView(padding: const EdgeInsets.all(16), children: [
             if (status != 'verified')
               Card(
