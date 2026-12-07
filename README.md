@@ -45,6 +45,23 @@ Tamu (belum masuk) dapat melihat daftar, peta, dan detail kegiatan.
 
 Kode bersama: `lib/core` (klien HTTP, model, state sesi) dan `lib/widgets` (daftar async, chip status, dialog).
 
+## ⚙️ Modul 5 — Admin Panel & Integrasi Data
+
+| File (`lib/screens/admin/`) | Isi |
+| --- | --- |
+| `admin_models.dart` | Model `AdminSummary`, `Organization`, `ModerationItem`, `UserReport` + aturan validasi yang sama dengan server |
+| `admin_service.dart` | `AdminService`: satu metode per endpoint `admin/…` (10 endpoint) |
+| `admin_shell.dart` | Navigation drawer dengan badge jumlah antrean |
+| `admin_summary_page.dart` | Dashboard: kartu ringkasan, diagram status, daftar "perlu tindakan" |
+| `organizations_page.dart` | Verifikasi organisasi: filter status (`?status=`), cari, detail, setujui/tolak |
+| `activity_moderation_page.dart` | Moderasi kegiatan dua sumber (`organizer`/`moderation`) + catatan moderator |
+| `categories_page.dart` | CRUD kategori, aktif/nonaktif, validasi lokal + galat server |
+| `reports_page.dart` | Laporan pengguna: filter status, ubah status (`PATCH`) |
+| `report_form_screen.dart` | Form laporan (`POST admin/reports/`) untuk semua pengguna, dari Profil dan detail kegiatan |
+
+Tes: `test/admin/` (model, service dengan backend tiruan, widget). Tes live ke server lokal:
+`flutter test test/admin/admin_live_api_test.dart --dart-define=API_BASE=http://127.0.0.1:8000 --dart-define=ADMIN_TOKEN=<token staff>`
+
 ## 🔌 Integrasi dengan Django
 
 - Autentikasi **token**: `POST auth/login/` mengembalikan `token`, dikirim sebagai header `Authorization: Token <token>` (disimpan di `shared_preferences`; 401 otomatis mengeluarkan pengguna).

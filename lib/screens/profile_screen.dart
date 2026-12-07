@@ -5,6 +5,7 @@ import '../core/api_client.dart';
 import '../core/auth_provider.dart';
 import '../core/models.dart';
 import '../widgets/common.dart';
+import 'admin/report_form_screen.dart';
 import 'auth/register_screen.dart' show orgTypes;
 import 'explore/explore_screen.dart';
 
@@ -64,7 +65,7 @@ class ProfileScreen extends StatelessWidget {
       ListTile(
         leading: const Icon(Icons.flag_outlined),
         title: const Text('Laporkan masalah'),
-        onTap: () => _report(context),
+        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ReportFormScreen())),
       ),
       ListTile(
         leading: Icon(Icons.logout, color: Theme.of(context).colorScheme.error),
@@ -78,16 +79,6 @@ class ProfileScreen extends StatelessWidget {
     ]);
   }
 
-  Future<void> _report(BuildContext context) async {
-    final text = await askText(context, 'Laporkan masalah', hint: 'Jelaskan masalah atau kegiatan yang dilaporkan');
-    if (text == null || text.isEmpty || !context.mounted) return;
-    await guarded(context, () async {
-      await context.read<ApiClient>().post('admin/reports/', {
-        'subject': text.length > 60 ? '${text.substring(0, 60)}…' : text,
-        'details': text,
-      });
-    }, success: 'Laporan terkirim ke admin.');
-  }
 }
 
 class EditProfileScreen extends StatefulWidget {

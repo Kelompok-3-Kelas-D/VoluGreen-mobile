@@ -4,9 +4,16 @@ import 'package:provider/provider.dart';
 import '../../core/auth_provider.dart';
 import '../../widgets/common.dart';
 import '../profile_screen.dart';
-import 'admin_pages.dart';
+import 'activity_moderation_page.dart';
+import 'admin_models.dart';
+import 'admin_service.dart';
+import 'admin_summary_page.dart';
+import 'categories_page.dart';
+import 'organizations_page.dart';
+import 'reports_page.dart';
 
-/// Kerangka navigasi admin: navigation drawer dengan 6 halaman.
+/// Kerangka navigasi admin: navigation drawer berisi 6 halaman dengan badge
+/// jumlah antrean dari `GET admin/summary/`, disegarkan setiap ada keputusan.
 class AdminShell extends StatefulWidget {
   const AdminShell({super.key});
 
@@ -15,27 +22,70 @@ class AdminShell extends StatefulWidget {
 }
 
 class _AdminShellState extends State<AdminShell> {
-  int _index = 0;
+  int _index = AdminPage.summary;
+  AdminSummary? _summary;
 
+  /// (ikon, ikon terpilih, label menu, judul app bar)
   static const _items = [
-    (Icons.dashboard_outlined, 'Ringkasan'),
-    (Icons.verified_user_outlined, 'Verifikasi organisasi'),
-    (Icons.fact_check_outlined, 'Moderasi kegiatan'),
-    (Icons.category_outlined, 'Kategori'),
-    (Icons.flag_outlined, 'Laporan pengguna'),
-    (Icons.person_outline, 'Profil'),
+    (Icons.dashboard_outlined, Icons.dashboard, 'Ringkasan', 'Ringkasan'),
+    (Icons.verified_user_outlined, Icons.verified_user, 'Organisasi', 'Verifikasi organisasi'),
+    (Icons.fact_check_outlined, Icons.fact_check, 'Moderasi', 'Moderasi kegiatan'),
+    (Icons.category_outlined, Icons.category, 'Kategori', 'Kategori kegiatan'),
+    (Icons.flag_outlined, Icons.flag, 'Laporan', 'Laporan pengguna'),
+    (Icons.person_outline, Icons.person, 'Profil', 'Profil'),
   ];
+  @override
+  void initState() {
+    super.initState();
+    _refreshSummary();
+  }
+
+  /// Badge bersifat pelengkap: galat jaringan di sini diabaikan karena
+  /// setiap halaman sudah menampilkan galatnya sendiri.
+  Future<void> _refreshSummary() async {
+    try {
+      final s = await AdminService.of(context).summary();
+      if (mounted) setState(() => _summary = s);
+    } catch (_) {}
+  }
+
+  int? _badge(int page) => switch (page) {
+        AdminPage.organizations => _summary?.organisasiMenunggu,
+        AdminPage.activities => _summary?.kegiatanMenunggu,
+        AdminPage.reports => _summary?.laporanTerbuka,
+        _ => null,
+      };
+
+  Widget _withBadge(int page, Widget icon) {
+    final n = _badge(page) ?? 0;
+    return Badge(isLabelVisible: n > 0, label: Text('$n'), child: icon);
+  }
+
+  void _open(int page) {
+    setState(() => _index = page);
+    _refreshSummary();
+  }
 
   @override
   Widget build(BuildContext context) {
     final user = context.watch<AuthProvider>().user!;
+    final total = _summary?.totalTindakan ?? 0;
     return Scaffold(
-      appBar: AppBar(title: Text(_items[_index].$2)),
+      appBar: AppBar(
+        title: Text(_items[_index].$4),
+        leading: Builder(
+          builder: (ctx) => IconButton(
+            tooltip: 'Menu admin',
+            onPressed: () => Scaffold.of(ctx).openDrawer(),
+            icon: Badge(isLabelVisible: total > 0, label: Text('$total'), child: const Icon(Icons.menu)),
+          ),
+        ),
+      ),
       drawer: NavigationDrawer(
         selectedIndex: _index,
         onDestinationSelected: (i) {
-          setState(() => _index = i);
           Navigator.pop(context);
+          _open(i);
         },
         children: [
           Padding(
@@ -47,16 +97,22 @@ class _AdminShellState extends State<AdminShell> {
               Text(user.username),
             ]),
           ),
-          for (final it in _items)
-            NavigationDrawerDestination(icon: Icon(it.$1), label: Text(it.$2)),
+          for (final (i, it) in _items.indexed) ...[
+            if (i == AdminPage.profile) const Divider(indent: 28, endIndent: 28),
+            NavigationDrawerDestination(
+              icon: _withBadge(i, Icon(it.$1)),
+              selectedIcon: _withBadge(i, Icon(it.$2)),
+              label: Text(it.$3),
+            ),
+          ],
         ],
       ),
       body: switch (_index) {
-        0 => AdminSummaryPage(onOpen: (i) => setState(() => _index = i)),
-        1 => const OrganizationsPage(),
-        2 => const ActivityModerationPage(),
-        3 => const CategoriesPage(),
-        4 => const ReportsPage(),
+        AdminPage.summary => AdminSummaryPage(onOpen: _open),
+        AdminPage.organizations => OrganizationsPage(onChanged: _refreshSummary),
+        AdminPage.activities => ActivityModerationPage(onChanged: _refreshSummary),
+        AdminPage.categories => CategoriesPage(onChanged: _refreshSummary),
+        AdminPage.reports => ReportsPage(onChanged: _refreshSummary),
         _ => const ProfileScreen(),
       },
     );

@@ -7,6 +7,7 @@ import '../../core/api_client.dart';
 import '../../core/auth_provider.dart';
 import '../../core/models.dart';
 import '../../widgets/common.dart';
+import '../admin/report_form_screen.dart';
 import '../volunteer/register_form_screen.dart';
 
 class ActivityDetailScreen extends StatefulWidget {
@@ -26,7 +27,7 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
     return Activity.fromJson(res);
   }
 
-  void _reload() => setState(() => _future = _load());
+  void _reload() => setState(() { _future = _load(); });
 
   Future<void> _toggleArchive(Activity a) async {
     final api = context.read<ApiClient>();
@@ -64,6 +65,21 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
                   tooltip: a.isArchived ? 'Hapus dari arsip' : 'Simpan ke arsip',
                   icon: Icon(a.isArchived ? Icons.bookmark : Icons.bookmark_border),
                   onPressed: () => _toggleArchive(a),
+                ),
+              if (!widget.guest && user != null && !user.isAdmin)
+                PopupMenuButton<String>(
+                  tooltip: 'Lainnya',
+                  onSelected: (_) => Navigator.push(context,
+                      MaterialPageRoute(builder: (_) => ReportFormScreen(activityName: a.nama))),
+                  itemBuilder: (_) => const [
+                    PopupMenuItem(
+                      value: 'report',
+                      child: ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: Icon(Icons.flag_outlined),
+                          title: Text('Laporkan kegiatan')),
+                    ),
+                  ],
                 ),
             ],
           ),
