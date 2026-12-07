@@ -62,49 +62,52 @@ class _ReportFormScreenState extends State<ReportFormScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(widget.activityName == null ? 'Laporkan masalah' : 'Laporkan kegiatan')),
-        body: Form(
-          key: _form,
-          child: ListView(padding: const EdgeInsets.all(16), children: [
-            const Text('Laporan dikirim ke admin VoluGreen dan bisa dipantau statusnya oleh admin.'),
-            const SizedBox(height: 16),
-            DropdownButtonFormField<String>(
-              initialValue: _topic,
-              decoration: const InputDecoration(labelText: 'Jenis laporan'),
-              items: [for (final t in topics.entries) DropdownMenuItem(value: t.key, child: Text(t.value))],
-              onChanged: (v) => setState(() => _topic = v!),
+    appBar: AppBar(title: Text(widget.activityName == null ? 'Laporkan masalah' : 'Laporkan kegiatan')),
+    body: Form(
+      key: _form,
+      child: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          const Text('Laporan dikirim ke admin VoluGreen dan bisa dipantau statusnya oleh admin.'),
+          const SizedBox(height: 16),
+          DropdownButtonFormField<String>(
+            initialValue: _topic,
+            decoration: const InputDecoration(labelText: 'Jenis laporan'),
+            items: [for (final t in topics.entries) DropdownMenuItem(value: t.key, child: Text(t.value))],
+            onChanged: (v) => setState(() => _topic = v!),
+          ),
+          const SizedBox(height: 12),
+          TextFormField(
+            controller: _subject,
+            maxLength: 120,
+            decoration: const InputDecoration(labelText: 'Subjek', hintText: 'Ringkasan singkat masalah'),
+            validator: ReportRules.validateSubject,
+          ),
+          const SizedBox(height: 4),
+          TextFormField(
+            controller: _details,
+            maxLines: 6,
+            decoration: const InputDecoration(
+              labelText: 'Detail',
+              hintText: 'Apa yang terjadi, kapan, dan di mana?',
+              alignLabelWithHint: true,
             ),
+            validator: ReportRules.validateDetails,
+          ),
+          if (_error != null) ...[
             const SizedBox(height: 12),
-            TextFormField(
-              controller: _subject,
-              maxLength: 120,
-              decoration: const InputDecoration(labelText: 'Subjek', hintText: 'Ringkasan singkat masalah'),
-              validator: ReportRules.validateSubject,
-            ),
-            const SizedBox(height: 4),
-            TextFormField(
-              controller: _details,
-              maxLines: 6,
-              decoration: const InputDecoration(
-                labelText: 'Detail',
-                hintText: 'Apa yang terjadi, kapan, dan di mana?',
-                alignLabelWithHint: true,
-              ),
-              validator: ReportRules.validateDetails,
-            ),
-            if (_error != null) ...[
-              const SizedBox(height: 12),
-              Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
-            ],
-            const SizedBox(height: 16),
-            FilledButton.icon(
-              onPressed: _busy ? null : _submit,
-              icon: _busy
-                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Icon(Icons.send),
-              label: const Text('Kirim laporan'),
-            ),
-          ]),
-        ),
-      );
+            Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+          ],
+          const SizedBox(height: 16),
+          FilledButton.icon(
+            onPressed: _busy ? null : _submit,
+            icon: _busy
+                ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                : const Icon(Icons.send),
+            label: const Text('Kirim laporan'),
+          ),
+        ],
+      ),
+    ),
+  );
 }

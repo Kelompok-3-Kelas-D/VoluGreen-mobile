@@ -232,7 +232,7 @@ Future<T?> showDetailSheet<T>(
     initialChildSize: .6,
     minChildSize: .35,
     maxChildSize: .92,
-    builder: (ctx, scroll) => GlassSheet(
+    builder: (ctx, scroll) => AppSheet(
       child: ListView(
         controller: scroll,
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),

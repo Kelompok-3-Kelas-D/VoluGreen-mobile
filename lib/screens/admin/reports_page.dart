@@ -40,8 +40,11 @@ class ReportsPage extends StatelessWidget {
       itemBuilder: (context, r, reload) => _ReportCard(
         report: r,
         onStatus: (status) async {
-          final ok = await guarded(context, () => service.updateReportStatus(r.id, status),
-              success: 'Laporan ditandai "${ReportStatus.labels[status]}".');
+          final ok = await guarded(
+            context,
+            () => service.updateReportStatus(r.id, status),
+            success: 'Laporan ditandai "${ReportStatus.labels[status]}".',
+          );
           if (ok) {
             onChanged?.call();
             await reload();
@@ -64,54 +67,60 @@ class _ReportCard extends StatelessWidget {
   };
 
   Widget _statusPicker({VoidCallback? before}) => SegmentedButton<String>(
-        showSelectedIcon: false,
-        segments: [
-          for (final s in ReportStatus.labels.entries)
-            ButtonSegment(value: s.key, label: Text(s.value), icon: Icon(_icons[s.key], size: 18)),
-        ],
-        selected: {report.status},
-        onSelectionChanged: (sel) {
-          before?.call();
-          onStatus(sel.first);
-        },
-      );
+    showSelectedIcon: false,
+    segments: [
+      for (final s in ReportStatus.labels.entries)
+        ButtonSegment(value: s.key, label: Text(s.value), icon: Icon(_icons[s.key], size: 18)),
+    ],
+    selected: {report.status},
+    onSelectionChanged: (sel) {
+      before?.call();
+      onStatus(sel.first);
+    },
+  );
 
   void _openDetail(BuildContext context) => showDetailSheet(
-        context,
-        title: report.subject,
-        status: StatusChip(report.status, report.statusLabel),
-        children: [
-          DetailField('Pelapor', report.reporter),
-          DetailField('Dikirim', formatAdminDate(report.createdAt)),
-          DetailField('Isi laporan', report.details),
-          Text('Ubah status', style: Theme.of(context).textTheme.labelLarge),
-          const SizedBox(height: 8),
-          _statusPicker(before: () => Navigator.pop(context)),
-        ],
-      );
+    context,
+    title: report.subject,
+    status: StatusChip(report.status, report.statusLabel),
+    children: [
+      DetailField('Pelapor', report.reporter),
+      DetailField('Dikirim', formatAdminDate(report.createdAt)),
+      DetailField('Isi laporan', report.details),
+      Text('Ubah status', style: Theme.of(context).textTheme.labelLarge),
+      const SizedBox(height: 8),
+      _statusPicker(before: () => Navigator.pop(context)),
+    ],
+  );
 
   @override
-  Widget build(BuildContext context) => GlassCard(
-        margin: const EdgeInsets.only(bottom: 12),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(16),
-          onTap: () => _openDetail(context),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+  Widget build(BuildContext context) => AppCard(
+    margin: const EdgeInsets.only(bottom: 12),
+    child: InkWell(
+      borderRadius: BorderRadius.circular(16),
+      onTap: () => _openDetail(context),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
                 Expanded(child: Text(report.subject, style: Theme.of(context).textTheme.titleMedium)),
                 const SizedBox(width: 8),
                 StatusChip(report.status, report.statusLabel),
-              ]),
-              InfoLine(Icons.person_outline, report.reporter),
-              InfoLine(Icons.schedule, formatAdminDate(report.createdAt)),
-              const SizedBox(height: 8),
-              Text(report.details, maxLines: 3, overflow: TextOverflow.ellipsis),
-              const SizedBox(height: 12),
-              SizedBox(width: double.infinity, child: _statusPicker()),
-            ]),
-          ),
+              ],
+            ),
+            InfoLine(Icons.person_outline, report.reporter),
+            InfoLine(Icons.schedule, formatAdminDate(report.createdAt)),
+            const SizedBox(height: 8),
+            Text(report.details, maxLines: 3, overflow: TextOverflow.ellipsis),
+            const SizedBox(height: 12),
+            SizedBox(width: double.infinity, child: _statusPicker()),
+          ],
         ),
-      );
+      ),
+    ),
+  );
 }

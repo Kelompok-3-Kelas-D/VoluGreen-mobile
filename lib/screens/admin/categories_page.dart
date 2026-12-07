@@ -28,7 +28,11 @@ class _CategoriesPageState extends State<CategoriesPage> {
 
   Future<void> _openForm([Category? c]) async {
     final saved = await Navigator.push<bool>(
-        context, MaterialPageRoute(builder: (_) => CategoryFormScreen(category: c, service: _service)));
+      context,
+      MaterialPageRoute(
+        builder: (_) => CategoryFormScreen(category: c, service: _service),
+      ),
+    );
     if (saved == true) await _afterChange();
   }
 
@@ -42,7 +46,10 @@ class _CategoriesPageState extends State<CategoriesPage> {
   }
 
   Future<void> _delete(Category c) async {
-    if (!await confirm(context, 'Hapus kategori "${c.name}"? Kategori yang sudah dipakai kegiatan tidak bisa dihapus.') ||
+    if (!await confirm(
+          context,
+          'Hapus kategori "${c.name}"? Kategori yang sudah dipakai kegiatan tidak bisa dihapus.',
+        ) ||
         !mounted) {
       return;
     }
@@ -52,52 +59,55 @@ class _CategoriesPageState extends State<CategoriesPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        body: AdminListView<Category>(
-          key: _list,
-          // Endpoint tidak punya filter, jadi status aktif disaring di perangkat.
-          load: (filter) async {
-            final all = await _service.categories();
-            if (filter == null) return all;
-            return all.where((c) => c.isActive == (filter == 'active')).toList();
-          },
-          filters: const {null: 'Semua', 'active': 'Aktif', 'inactive': 'Nonaktif'},
-          noun: 'kategori',
-          searchHint: 'Cari kategori',
-          emptyText: 'Belum ada kategori. Tekan + untuk menambah',
-          bottomPadding: 88,
-          matches: (c, q) => c.name.toLowerCase().contains(q) || c.description.toLowerCase().contains(q),
-          itemBuilder: (context, c, reload) => GlassCard(
-            margin: const EdgeInsets.only(bottom: 8),
-            child: ListTile(
-              contentPadding: const EdgeInsets.only(left: 16, right: 4),
-              leading: StatusDot(c.isActive ? 'approved' : 'inactive'),
-              minLeadingWidth: 8,
-              title: Text(c.name),
-              subtitle: Text(c.description.isEmpty ? (c.isActive ? 'Aktif' : 'Nonaktif') : c.description,
-                  maxLines: 2, overflow: TextOverflow.ellipsis),
-              onTap: () => _openForm(c),
-              trailing: PopupMenuButton<String>(
-                tooltip: 'Aksi kategori',
-                onSelected: (v) => switch (v) {
-                  'edit' => _openForm(c),
-                  'toggle' => _toggle(c),
-                  _ => _delete(c),
-                },
-                itemBuilder: (_) => [
-                  const PopupMenuItem(value: 'edit', child: Text('Ubah')),
-                  PopupMenuItem(value: 'toggle', child: Text(c.isActive ? 'Nonaktifkan' : 'Aktifkan')),
-                  const PopupMenuItem(value: 'delete', child: Text('Hapus')),
-                ],
-              ),
-            ),
+    body: AdminListView<Category>(
+      key: _list,
+      // Endpoint tidak punya filter, jadi status aktif disaring di perangkat.
+      load: (filter) async {
+        final all = await _service.categories();
+        if (filter == null) return all;
+        return all.where((c) => c.isActive == (filter == 'active')).toList();
+      },
+      filters: const {null: 'Semua', 'active': 'Aktif', 'inactive': 'Nonaktif'},
+      noun: 'kategori',
+      searchHint: 'Cari kategori',
+      emptyText: 'Belum ada kategori. Tekan + untuk menambah',
+      bottomPadding: 88,
+      matches: (c, q) => c.name.toLowerCase().contains(q) || c.description.toLowerCase().contains(q),
+      itemBuilder: (context, c, reload) => AppCard(
+        margin: const EdgeInsets.only(bottom: 8),
+        child: ListTile(
+          contentPadding: const EdgeInsets.only(left: 16, right: 4),
+          leading: StatusDot(c.isActive ? 'approved' : 'inactive'),
+          minLeadingWidth: 8,
+          title: Text(c.name),
+          subtitle: Text(
+            c.description.isEmpty ? (c.isActive ? 'Aktif' : 'Nonaktif') : c.description,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+          onTap: () => _openForm(c),
+          trailing: PopupMenuButton<String>(
+            tooltip: 'Aksi kategori',
+            onSelected: (v) => switch (v) {
+              'edit' => _openForm(c),
+              'toggle' => _toggle(c),
+              _ => _delete(c),
+            },
+            itemBuilder: (_) => [
+              const PopupMenuItem(value: 'edit', child: Text('Ubah')),
+              PopupMenuItem(value: 'toggle', child: Text(c.isActive ? 'Nonaktifkan' : 'Aktifkan')),
+              const PopupMenuItem(value: 'delete', child: Text('Hapus')),
+            ],
           ),
         ),
-        floatingActionButton: FloatingActionButton.extended(
-          onPressed: () => _openForm(),
-          icon: const Icon(Icons.add),
-          label: const Text('Kategori'),
-        ),
-      );
+      ),
+    ),
+    floatingActionButton: FloatingActionButton.extended(
+      onPressed: () => _openForm(),
+      icon: const Icon(Icons.add),
+      label: const Text('Kategori'),
+    ),
+  );
 }
 
 /// Form tambah/ubah kategori dengan validasi lokal yang sama dengan server,
@@ -149,43 +159,46 @@ class _CategoryFormScreenState extends State<CategoryFormScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(_editing ? 'Ubah kategori' : 'Tambah kategori')),
-        body: Form(
-          key: _form,
-          child: ListView(padding: const EdgeInsets.all(16), children: [
-            TextFormField(
-              controller: _name,
-              maxLength: CategoryRules.maxName,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: InputDecoration(
-                labelText: 'Nama kategori',
-                helperText: 'Minimal ${CategoryRules.minName} karakter, harus unik.',
-                errorText: _serverError,
-              ),
-              validator: CategoryRules.validateName,
+    appBar: AppBar(title: Text(_editing ? 'Ubah kategori' : 'Tambah kategori')),
+    body: Form(
+      key: _form,
+      child: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          TextFormField(
+            controller: _name,
+            maxLength: CategoryRules.maxName,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: InputDecoration(
+              labelText: 'Nama kategori',
+              helperText: 'Minimal ${CategoryRules.minName} karakter, harus unik.',
+              errorText: _serverError,
             ),
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: _desc,
-              maxLines: 3,
-              decoration: const InputDecoration(labelText: 'Deskripsi (opsional)'),
-            ),
-            const SizedBox(height: 8),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              value: _active,
-              onChanged: (v) => setState(() => _active = v),
-              title: const Text('Aktif'),
-              subtitle: const Text('Kategori nonaktif tidak muncul saat penyelenggara membuat kegiatan.'),
-            ),
-            const SizedBox(height: 16),
-            FilledButton(
-              onPressed: _busy ? null : _save,
-              child: _busy
-                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Text('Simpan'),
-            ),
-          ]),
-        ),
-      );
+            validator: CategoryRules.validateName,
+          ),
+          const SizedBox(height: 12),
+          TextFormField(
+            controller: _desc,
+            maxLines: 3,
+            decoration: const InputDecoration(labelText: 'Deskripsi (opsional)'),
+          ),
+          const SizedBox(height: 8),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            value: _active,
+            onChanged: (v) => setState(() => _active = v),
+            title: const Text('Aktif'),
+            subtitle: const Text('Kategori nonaktif tidak muncul saat penyelenggara membuat kegiatan.'),
+          ),
+          const SizedBox(height: 16),
+          FilledButton(
+            onPressed: _busy ? null : _save,
+            child: _busy
+                ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                : const Text('Simpan'),
+          ),
+        ],
+      ),
+    ),
+  );
 }

@@ -54,7 +54,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       SizedBox(width: 8),
                       Text(
                         'VoluGreen',
-                        style: TextStyle(color: kInk, fontSize: 28, fontWeight: FontWeight.w500),
+                        style: TextStyle(color: kInk, fontSize: 32, fontWeight: FontWeight.w700, letterSpacing: -1),
                       ),
                     ],
                   ),
@@ -65,7 +65,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     style: TextStyle(color: kInkSecondary, fontSize: 15),
                   ),
                   const SizedBox(height: 32),
-                  GlassCard(
+                  AppCard(
                     margin: EdgeInsets.zero,
                     radius: 24,
                     child: Padding(

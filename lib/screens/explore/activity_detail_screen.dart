@@ -27,7 +27,9 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
     return Activity.fromJson(res);
   }
 
-  void _reload() => setState(() { _future = _load(); });
+  void _reload() => setState(() {
+    _future = _load();
+  });
 
   Future<void> _toggleArchive(Activity a) async {
     final api = context.read<ApiClient>();
@@ -45,17 +47,19 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
       future: _future,
       builder: (context, snap) {
         if (snap.connectionState != ConnectionState.done) {
-          return Scaffold(appBar: AppBar(), body: const Center(child: CircularProgressIndicator()));
+          return Scaffold(
+            appBar: AppBar(),
+            body: const Center(child: CircularProgressIndicator()),
+          );
         }
         if (snap.hasError) {
           return Scaffold(
-              appBar: AppBar(), body: ErrorState(message: '${snap.error}', onRetry: _reload));
+            appBar: AppBar(),
+            body: ErrorState(message: '${snap.error}', onRetry: _reload),
+          );
         }
         final a = snap.data!;
-        final canRegister = canVolunteer &&
-            a.myRegistrationStatus == null &&
-            !a.sudahLewat &&
-            a.sisaKuota > 0;
+        final canRegister = canVolunteer && a.myRegistrationStatus == null && !a.sudahLewat && a.sisaKuota > 0;
         return Scaffold(
           appBar: AppBar(
             title: const Text('Detail kegiatan'),
@@ -69,96 +73,111 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
               if (!widget.guest && user != null && !user.isAdmin)
                 PopupMenuButton<String>(
                   tooltip: 'Lainnya',
-                  onSelected: (_) => Navigator.push(context,
-                      MaterialPageRoute(builder: (_) => ReportFormScreen(activityName: a.nama))),
+                  onSelected: (_) => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => ReportFormScreen(activityName: a.nama)),
+                  ),
                   itemBuilder: (_) => const [
                     PopupMenuItem(
                       value: 'report',
                       child: ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          leading: Icon(Icons.flag_outlined),
-                          title: Text('Laporkan kegiatan')),
+                        contentPadding: EdgeInsets.zero,
+                        leading: Icon(Icons.flag_outlined),
+                        title: Text('Laporkan kegiatan'),
+                      ),
                     ),
                   ],
                 ),
             ],
           ),
-          body: ListView(padding: const EdgeInsets.all(16), children: [
-            Text(a.nama, style: Theme.of(context).textTheme.headlineSmall),
-            const SizedBox(height: 4),
-            Text('oleh ${a.penyelenggara}'),
-            const SizedBox(height: 12),
-            Wrap(spacing: 8, children: [
-              Chip(label: Text(a.kategori)),
-              Chip(label: Text(a.sudahLewat ? 'Sudah berlalu' : 'Sisa kuota ${a.sisaKuota}/${a.kuota}')),
-            ]),
-            ListTile(
+          body: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              Text(a.nama, style: Theme.of(context).textTheme.headlineSmall),
+              const SizedBox(height: 4),
+              Text('oleh ${a.penyelenggara}'),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                children: [
+                  Chip(label: Text(a.kategori)),
+                  Chip(label: Text(a.sudahLewat ? 'Sudah berlalu' : 'Sisa kuota ${a.sisaKuota}/${a.kuota}')),
+                ],
+              ),
+              ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.event),
-                title: Text(formatDate(a.tanggalMulai))),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.place),
-              title: Text(a.namaLokasi),
-              subtitle: Text([a.alamat, a.kota].where((e) => e.isNotEmpty).join(', ')),
-            ),
-            const Divider(),
-            Text(a.deskripsi),
-            const SizedBox(height: 16),
-            if (a.hasCoordinates)
-              SizedBox(
-                height: 220,
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: FlutterMap(
-                    options: MapOptions(
-                        initialCenter: LatLng(a.latitude!, a.longitude!), initialZoom: 15),
-                    children: [
-                      TileLayer(
-                        urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                        userAgentPackageName: 'id.ac.ui.volugreen_mobile',
-                      ),
-                      MarkerLayer(markers: [
-                        Marker(
-                            point: LatLng(a.latitude!, a.longitude!),
-                            width: 40,
-                            height: 40,
-                            child: const Icon(Icons.location_on, color: kGreen, size: 40)),
-                      ]),
-                      const RichAttributionWidget(
-                          attributions: [TextSourceAttribution('© OpenStreetMap contributors')]),
-                    ],
+                title: Text(formatDate(a.tanggalMulai)),
+              ),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.place),
+                title: Text(a.namaLokasi),
+                subtitle: Text([a.alamat, a.kota].where((e) => e.isNotEmpty).join(', ')),
+              ),
+              const Divider(),
+              Text(a.deskripsi),
+              const SizedBox(height: 16),
+              if (a.hasCoordinates)
+                SizedBox(
+                  height: 220,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: FlutterMap(
+                      options: MapOptions(initialCenter: LatLng(a.latitude!, a.longitude!), initialZoom: 15),
+                      children: [
+                        TileLayer(
+                          urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                          userAgentPackageName: 'id.ac.ui.volugreen_mobile',
+                        ),
+                        MarkerLayer(
+                          markers: [
+                            Marker(
+                              point: LatLng(a.latitude!, a.longitude!),
+                              width: 40,
+                              height: 40,
+                              child: const Icon(Icons.location_on, color: kGreen, size: 40),
+                            ),
+                          ],
+                        ),
+                        const RichAttributionWidget(
+                          attributions: [TextSourceAttribution('© OpenStreetMap contributors')],
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+              else
+                const Text('Lokasi belum memiliki koordinat peta.'),
+              const SizedBox(height: 20),
+              if (a.myRegistrationStatus != null)
+                AppCard(
+                  child: ListTile(
+                    leading: const Icon(Icons.assignment_turned_in),
+                    title: const Text('Kamu sudah mendaftar'),
+                    trailing: StatusChip(a.myRegistrationStatus!, a.myRegistrationStatus!),
                   ),
                 ),
-              )
-            else
-              const Text('Lokasi belum memiliki koordinat peta.'),
-            const SizedBox(height: 20),
-            if (a.myRegistrationStatus != null)
-              GlassCard(
-                child: ListTile(
-                  leading: const Icon(Icons.assignment_turned_in),
-                  title: const Text('Kamu sudah mendaftar'),
-                  trailing: StatusChip(a.myRegistrationStatus!, a.myRegistrationStatus!),
-                ),
-              ),
-            if (widget.guest || user == null)
-              const Text('Masuk sebagai relawan untuk mendaftar kegiatan ini.')
-            else if (!canVolunteer)
-              const Text('Pendaftaran hanya tersedia untuk akun relawan.')
-            else if (canRegister)
-              FilledButton.icon(
-                icon: const Icon(Icons.how_to_reg),
-                label: const Text('Daftar jadi relawan'),
-                onPressed: () async {
-                  final done = await Navigator.push<bool>(context,
-                      MaterialPageRoute(builder: (_) => RegisterFormScreen(activity: a)));
-                  if (done == true) _reload();
-                },
-              )
-            else if (a.myRegistrationStatus == null)
-              Text(a.sudahLewat ? 'Pendaftaran sudah ditutup.' : 'Kuota sudah penuh.'),
-          ]),
+              if (widget.guest || user == null)
+                const Text('Masuk sebagai relawan untuk mendaftar kegiatan ini.')
+              else if (!canVolunteer)
+                const Text('Pendaftaran hanya tersedia untuk akun relawan.')
+              else if (canRegister)
+                FilledButton.icon(
+                  icon: const Icon(Icons.how_to_reg),
+                  label: const Text('Daftar jadi relawan'),
+                  onPressed: () async {
+                    final done = await Navigator.push<bool>(
+                      context,
+                      MaterialPageRoute(builder: (_) => RegisterFormScreen(activity: a)),
+                    );
+                    if (done == true) _reload();
+                  },
+                )
+              else if (a.myRegistrationStatus == null)
+                Text(a.sudahLewat ? 'Pendaftaran sudah ditutup.' : 'Kuota sudah penuh.'),
+            ],
+          ),
         );
       },
     );

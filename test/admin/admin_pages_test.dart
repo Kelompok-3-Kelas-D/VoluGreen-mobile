@@ -32,13 +32,15 @@ void main() {
     final auth = AuthProvider(api)
       ..ready = true
       ..user = AppUser(id: 1, username: 'admin', name: 'Admin', role: 'admin');
-    await tester.pumpWidget(MultiProvider(
-      providers: [
-        Provider<ApiClient>.value(value: api),
-        ChangeNotifierProvider<AuthProvider>.value(value: auth),
-      ],
-      child: MaterialApp(home: wrapScaffold ? Scaffold(body: child) : child),
-    ));
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          Provider<ApiClient>.value(value: api),
+          ChangeNotifierProvider<AuthProvider>.value(value: auth),
+        ],
+        child: MaterialApp(home: wrapScaffold ? Scaffold(body: child) : child),
+      ),
+    );
     await tester.pumpAndSettle();
   }
 
@@ -57,20 +59,22 @@ void main() {
     await tester.scrollUntilVisible(find.text('Komunitas Hijau'), 200, scrollable: find.byType(Scrollable).first);
     expect(find.text('Komunitas Hijau'), findsOneWidget);
     // Pintasan "Lihat semua" membuka halaman verifikasi.
+    await tester.ensureVisible(find.text('Lihat semua').first);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Lihat semua').first);
     await tester.pumpAndSettle();
     expect(find.text('Verifikasi organisasi'), findsOneWidget);
     expect(find.text('1 organisasi'), findsOneWidget);
   });
 
-  testWidgets('drawer admin menampilkan badge antrean', (tester) async {
+  testWidgets('navigasi bawah admin menampilkan badge antrean', (tester) async {
     await pump(tester, const AdminShell(), wrapScaffold: false);
-    await tester.tap(find.byTooltip('Menu admin'));
     await tester.pumpAndSettle();
-    expect(find.text('VoluGreen'), findsOneWidget);
-    expect(find.text('Moderasi'), findsOneWidget);
-    expect(find.text('2'), findsWidgets); // badge kegiatan menunggu
-    await tester.tap(find.descendant(of: find.byType(NavigationDrawer), matching: find.text('Kategori')));
+    final nav = find.byType(NavigationBar);
+    expect(find.descendant(of: nav, matching: find.text('Moderasi')), findsOneWidget);
+    expect(find.descendant(of: nav, matching: find.text('2')), findsWidgets); // badge kegiatan menunggu
+    // Kategori dibuka dari kartu ringkasan sebagai halaman tersendiri.
+    await tester.tap(find.text('Kategori aktif'));
     await tester.pumpAndSettle();
     expect(find.text('Kategori kegiatan'), findsOneWidget);
     await tester.pumpAndSettle();

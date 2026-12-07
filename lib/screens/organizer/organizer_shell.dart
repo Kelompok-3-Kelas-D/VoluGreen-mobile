@@ -41,7 +41,7 @@ class _OrganizerShellState extends State<OrganizerShell> {
               },
             )
           : null,
-      bottomNavigationBar: GlassBar(
+      bottomNavigationBar: AppNavBar(
         child: NavigationBar(
           selectedIndex: _index,
           onDestinationSelected: (i) => setState(() => _index = i),
@@ -105,7 +105,7 @@ class _OrganizerSummaryScreenState extends State<OrganizerSummaryScreen> {
             padding: const EdgeInsets.all(16),
             children: [
               if (status != 'verified')
-                GlassCard(
+                AppCard(
                   margin: const EdgeInsets.only(bottom: 12),
                   child: ListTile(
                     contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
@@ -117,13 +117,7 @@ class _OrganizerSummaryScreenState extends State<OrganizerSummaryScreen> {
                     subtitle: const Text('Kegiatan baru dapat terbit setelah organisasi terverifikasi'),
                   ),
                 ),
-              GridView.count(
-                crossAxisCount: 2,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                childAspectRatio: 1.6,
-                mainAxisSpacing: 12,
-                crossAxisSpacing: 12,
+              StatGrid(
                 children: [
                   StatTile('Total kegiatan', s['total_kegiatan']),
                   StatTile('Menunggu tinjauan', s['draft']),

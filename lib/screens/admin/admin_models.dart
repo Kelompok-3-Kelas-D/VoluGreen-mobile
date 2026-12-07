@@ -28,11 +28,11 @@ class AdminSummary {
   int get totalTindakan => organisasiMenunggu + kegiatanMenunggu + laporanTerbuka;
 
   factory AdminSummary.fromJson(Map<String, dynamic> j) => AdminSummary(
-        kategoriAktif: (j['kategori_aktif'] ?? 0) as int,
-        organisasiMenunggu: (j['organisasi_menunggu'] ?? 0) as int,
-        kegiatanMenunggu: (j['kegiatan_menunggu'] ?? 0) as int,
-        laporanTerbuka: (j['laporan_terbuka'] ?? 0) as int,
-      );
+    kategoriAktif: (j['kategori_aktif'] ?? 0) as int,
+    organisasiMenunggu: (j['organisasi_menunggu'] ?? 0) as int,
+    kegiatanMenunggu: (j['kegiatan_menunggu'] ?? 0) as int,
+    laporanTerbuka: (j['laporan_terbuka'] ?? 0) as int,
+  );
 }
 
 /// Status verifikasi organisasi: `pending`, `verified`, `rejected`.
@@ -41,11 +41,7 @@ class OrgStatus {
   static const verified = 'verified';
   static const rejected = 'rejected';
 
-  static const labels = {
-    pending: 'Menunggu verifikasi',
-    verified: 'Terverifikasi',
-    rejected: 'Ditolak',
-  };
+  static const labels = {pending: 'Menunggu verifikasi', verified: 'Terverifikasi', rejected: 'Ditolak'};
 }
 
 /// `GET admin/organizations/` (satu baris).
@@ -83,19 +79,19 @@ class Organization {
   bool get isRejected => status == OrgStatus.rejected;
 
   factory Organization.fromJson(Map<String, dynamic> j) => Organization(
-        id: j['id'] as int,
-        name: _str(j['name']),
-        type: _str(j['type']),
-        contactEmail: _str(j['contact_email']),
-        city: _str(j['city']),
-        description: _str(j['description']),
-        website: _str(j['website']),
-        status: _str(j['status']),
-        statusLabel: _str(j['status_label'] ?? OrgStatus.labels[j['status']]),
-        submittedAt: _date(j['submitted_at']),
-        verifiedAt: _date(j['verified_at']),
-        verifiedBy: j['verified_by'] as String?,
-      );
+    id: j['id'] as int,
+    name: _str(j['name']),
+    type: _str(j['type']),
+    contactEmail: _str(j['contact_email']),
+    city: _str(j['city']),
+    description: _str(j['description']),
+    website: _str(j['website']),
+    status: _str(j['status']),
+    statusLabel: _str(j['status_label'] ?? OrgStatus.labels[j['status']]),
+    submittedAt: _date(j['submitted_at']),
+    verifiedAt: _date(j['verified_at']),
+    verifiedBy: j['verified_by'] as String?,
+  );
 }
 
 /// Status moderasi kegiatan yang dinormalkan server: `pending`, `approved`, `rejected`.
@@ -104,11 +100,7 @@ class ModerationStatus {
   static const approved = 'approved';
   static const rejected = 'rejected';
 
-  static const labels = {
-    pending: 'Menunggu',
-    approved: 'Disetujui',
-    rejected: 'Ditolak',
-  };
+  static const labels = {pending: 'Menunggu', approved: 'Disetujui', rejected: 'Ditolak'};
 }
 
 /// `GET admin/activities/` (satu baris). Gabungan dua sumber:
@@ -192,14 +184,14 @@ class UserReport {
   bool get isOpen => status != ReportStatus.resolved;
 
   factory UserReport.fromJson(Map<String, dynamic> j) => UserReport(
-        id: j['id'] as int,
-        reporter: _str(j['reporter']),
-        subject: _str(j['subject']),
-        details: _str(j['details']),
-        status: _str(j['status']),
-        statusLabel: _str(j['status_label'] ?? ReportStatus.labels[j['status']]),
-        createdAt: _date(j['created_at']),
-      );
+    id: j['id'] as int,
+    reporter: _str(j['reporter']),
+    subject: _str(j['subject']),
+    details: _str(j['details']),
+    status: _str(j['status']),
+    statusLabel: _str(j['status_label'] ?? ReportStatus.labels[j['status']]),
+    createdAt: _date(j['created_at']),
+  );
 }
 
 /// Aturan validasi kategori, sama dengan backend (`_save_category` + model `Category`).

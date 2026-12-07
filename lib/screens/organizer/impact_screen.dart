@@ -45,26 +45,29 @@ class _ImpactScreenState extends State<ImpactScreen> {
   }
 
   Widget _f(TextEditingController c, String label, String key, {int lines = 1, bool number = true}) => Padding(
-        padding: const EdgeInsets.only(bottom: 12),
-        child: TextField(
-          controller: c,
-          maxLines: lines,
-          keyboardType: number ? const TextInputType.numberWithOptions(decimal: true) : null,
-          decoration: InputDecoration(labelText: label, errorText: fieldError(_err, key)),
-        ),
-      );
+    padding: const EdgeInsets.only(bottom: 12),
+    child: TextField(
+      controller: c,
+      maxLines: lines,
+      keyboardType: number ? const TextInputType.numberWithOptions(decimal: true) : null,
+      decoration: InputDecoration(labelText: label, errorText: fieldError(_err, key)),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text('Dampak · ${widget.activity.nama}')),
-        body: ListView(padding: const EdgeInsets.all(16), children: [
-          _f(_trash, 'Sampah terkumpul (kg)', 'sampah_terkumpul_kg'),
-          _f(_trees, 'Pohon ditanam', 'pohon_ditanam'),
-          _f(_area, 'Area dibersihkan (m²)', 'area_dibersihkan_m2'),
-          _f(_note, 'Catatan', 'catatan', lines: 3, number: false),
-          if (_err != null && _err!.errors.isEmpty)
-            Text(_err!.message, style: TextStyle(color: Theme.of(context).colorScheme.error)),
-          FilledButton(onPressed: _busy ? null : _save, child: const Text('Simpan laporan')),
-        ]),
-      );
+    appBar: AppBar(title: Text('Dampak · ${widget.activity.nama}')),
+    body: ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        _f(_trash, 'Sampah terkumpul (kg)', 'sampah_terkumpul_kg'),
+        _f(_trees, 'Pohon ditanam', 'pohon_ditanam'),
+        _f(_area, 'Area dibersihkan (m²)', 'area_dibersihkan_m2'),
+        _f(_note, 'Catatan', 'catatan', lines: 3, number: false),
+        if (_err != null && _err!.errors.isEmpty)
+          Text(_err!.message, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+        FilledButton(onPressed: _busy ? null : _save, child: const Text('Simpan laporan')),
+      ],
+    ),
+  );
 }

@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../core/api_client.dart';
 
-import 'glass.dart';
+import 'surfaces.dart';
 
-export 'glass.dart';
+export 'surfaces.dart';
 
 /// Aksen merek, satu-satunya warna di kerangka aplikasi.
 const kGreen = Color(0xFF2E7D4F);
@@ -31,19 +31,18 @@ const kTabular = [FontFeature.tabularFigures()];
 enum StatusTone { done, waiting, rejected, neutral }
 
 StatusTone statusTone(String status) => switch (status.toLowerCase()) {
-      'accepted' || 'completed' || 'attended' || 'approved' || 'verified' || 'published' || 'resolved' =>
-        StatusTone.done,
-      'pending' || 'draft' || 'open' || 'reviewing' => StatusTone.waiting,
-      'rejected' || 'absent' || 'cancelled' => StatusTone.rejected,
-      _ => StatusTone.neutral,
-    };
+  'accepted' || 'completed' || 'attended' || 'approved' || 'verified' || 'published' || 'resolved' => StatusTone.done,
+  'pending' || 'draft' || 'open' || 'reviewing' => StatusTone.waiting,
+  'rejected' || 'absent' || 'cancelled' => StatusTone.rejected,
+  _ => StatusTone.neutral,
+};
 
 Color statusColor(String status) => switch (statusTone(status)) {
-      StatusTone.done => kGreen,
-      StatusTone.waiting => status == 'reviewing' ? kInkMuted : kAmber,
-      StatusTone.rejected => kBrick,
-      StatusTone.neutral => kNeutralStatus,
-    };
+  StatusTone.done => kGreen,
+  StatusTone.waiting => status == 'reviewing' ? kInkMuted : kAmber,
+  StatusTone.rejected => kBrick,
+  StatusTone.neutral => kNeutralStatus,
+};
 
 /// Titik status: penuh untuk status yang sudah final, cincin untuk yang
 /// masih menunggu keputusan.
@@ -71,15 +70,13 @@ class StatusDot extends StatelessWidget {
 void showSnack(BuildContext context, String message, {bool error = false}) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(
-      content: Text(message),
-      backgroundColor: error ? Theme.of(context).colorScheme.error : null,
-    ));
+    ..showSnackBar(
+      SnackBar(content: Text(message), backgroundColor: error ? Theme.of(context).colorScheme.error : null),
+    );
 }
 
 /// Menjalankan [action], menampilkan snackbar bila gagal. Mengembalikan true jika berhasil.
-Future<bool> guarded(BuildContext context, Future<void> Function() action,
-    {String? success}) async {
+Future<bool> guarded(BuildContext context, Future<void> Function() action, {String? success}) async {
   try {
     await action();
     if (context.mounted && success != null) showSnack(context, success);
@@ -116,7 +113,9 @@ class AsyncListViewState<T> extends State<AsyncListView<T>> {
 
   Future<void> reload() async {
     final next = widget.load();
-    setState(() { _future = next; });
+    setState(() {
+      _future = next;
+    });
     try {
       await next;
     } catch (_) {}
@@ -145,9 +144,11 @@ class AsyncListViewState<T> extends State<AsyncListView<T>> {
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 48),
                   child: Center(
-                    child: Text(widget.emptyText,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(color: Theme.of(context).hintColor)),
+                    child: Text(
+                      widget.emptyText,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: Theme.of(context).hintColor),
+                    ),
                   ),
                 ),
               for (final item in items) widget.itemBuilder(context, item, reload),
@@ -166,17 +167,24 @@ class ErrorState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const Icon(Icons.cloud_off_outlined, size: 32, color: kInkMuted),
-            const SizedBox(height: 12),
-            Text(message, textAlign: TextAlign.center, style: const TextStyle(color: kInkSecondary)),
-            const SizedBox(height: 16),
-            FilledButton.tonal(onPressed: onRetry, child: const Text('Coba lagi')),
-          ]),
-        ),
-      );
+    child: Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.cloud_off_outlined, size: 32, color: kInkMuted),
+          const SizedBox(height: 12),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: kInkSecondary),
+          ),
+          const SizedBox(height: 16),
+          FilledButton.tonal(onPressed: onRetry, child: const Text('Coba lagi')),
+        ],
+      ),
+    ),
+  );
 }
 
 /// Status pendaftaran / publikasi / moderasi: titik status + teks tenang.
@@ -187,14 +195,45 @@ class StatusChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          StatusDot(status),
-          const SizedBox(width: 8),
-          Text(label,
-              style: const TextStyle(color: kInkSecondary, fontSize: 12, fontWeight: FontWeight.w500, height: 1.3)),
-        ]),
-      );
+    padding: const EdgeInsets.symmetric(vertical: 4),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        StatusDot(status),
+        const SizedBox(width: 8),
+        Text(
+          label,
+          style: const TextStyle(color: kInkSecondary, fontSize: 12, fontWeight: FontWeight.w500, height: 1.3),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Kisi dua kolom untuk [StatTile]. Tinggi tiap baris mengikuti isinya,
+/// sehingga tidak terpotong saat ukuran huruf sistem diperbesar.
+class StatGrid extends StatelessWidget {
+  const StatGrid({super.key, required this.children});
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      for (var i = 0; i < children.length; i += 2) ...[
+        if (i > 0) const SizedBox(height: 12),
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: children[i]),
+              const SizedBox(width: 12),
+              Expanded(child: i + 1 < children.length ? children[i + 1] : const SizedBox()),
+            ],
+          ),
+        ),
+      ],
+    ],
+  );
 }
 
 /// Kartu angka: label, angka besar, tanpa ikon hiasan.
@@ -204,25 +243,25 @@ class StatTile extends StatelessWidget {
   final Object value;
 
   @override
-  Widget build(BuildContext context) => GlassCard(
-        margin: EdgeInsets.zero,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              Text('$value',
-                  style: Theme.of(context)
-                      .textTheme
-                      .headlineMedium
-                      ?.copyWith(color: kInk, fontFeatures: kTabular, height: 1.1)),
-              const SizedBox(height: 4),
-              Text(label, style: const TextStyle(color: kInkSecondary, fontSize: 13)),
-            ],
+  Widget build(BuildContext context) => AppCard(
+    margin: EdgeInsets.zero,
+    child: Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.end,
+        children: [
+          Text(
+            '$value',
+            style: Theme.of(context).textTheme.headlineMedium
+                ?.copyWith(color: kInk, fontFeatures: kTabular, height: 1.1),
           ),
-        ),
-      );
+          const SizedBox(height: 4),
+          Text(label, style: const TextStyle(color: kInkSecondary, fontSize: 13)),
+        ],
+      ),
+    ),
+  );
 }
 
 /// Menampilkan galat validasi per-field dari server pada form.
@@ -235,7 +274,11 @@ Future<String?> askText(BuildContext context, String title, {String hint = ''}) 
     builder: (ctx) => AlertDialog(
       title: Text(title),
       content: TextField(
-          controller: ctrl, autofocus: true, maxLines: 3, decoration: InputDecoration(hintText: hint)),
+        controller: ctrl,
+        autofocus: true,
+        maxLines: 3,
+        decoration: InputDecoration(hintText: hint),
+      ),
       actions: [
         TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Batal')),
         FilledButton(onPressed: () => Navigator.pop(ctx, ctrl.text.trim()), child: const Text('Kirim')),

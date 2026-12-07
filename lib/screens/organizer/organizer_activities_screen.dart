@@ -27,9 +27,9 @@ class _OrganizerActivitiesScreenState extends State<OrganizerActivitiesScreen> {
   }
 
   Future<List<Activity>> _load() async => [
-        for (final a in await context.read<ApiClient>().get('organizer/activities/') as List)
-          Activity.fromJson(a as Map<String, dynamic>)
-      ];
+    for (final a in await context.read<ApiClient>().get('organizer/activities/') as List)
+      Activity.fromJson(a as Map<String, dynamic>),
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -48,76 +48,79 @@ class _OrganizerActivityCard extends StatelessWidget {
   final Activity activity;
   final Future<void> Function() reload;
 
-  static const _labels = {
-    'draft': 'Menunggu tinjauan admin',
-    'published': 'Terbit',
-    'archived': 'Diarsipkan',
-  };
+  static const _labels = {'draft': 'Menunggu tinjauan admin', 'published': 'Terbit', 'archived': 'Diarsipkan'};
 
   @override
   Widget build(BuildContext context) {
     final a = activity;
-    return GlassCard(
+    return AppCard(
       margin: const EdgeInsets.only(bottom: 12),
       child: Padding(
         padding: const EdgeInsets.all(16),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            Expanded(child: Text(a.nama, style: Theme.of(context).textTheme.titleMedium)),
-            StatusChip(a.status, _labels[a.status] ?? a.status),
-          ]),
-          const SizedBox(height: 8),
-          Text(formatDate(a.tanggalMulai)),
-          Text('${a.namaLokasi}, ${a.kota}'),
-          Text('Kuota ${a.kuota} · ${a.jumlahPendaftar} pendaftar'
-              '${a.pendaftarMenunggu > 0 ? ' (${a.pendaftarMenunggu} menunggu)' : ''}'),
-          const SizedBox(height: 8),
-          Wrap(spacing: 4, children: [
-            if (a.status == 'draft') ...[
-              TextButton.icon(
-                icon: const Icon(Icons.edit, size: 18),
-                label: const Text('Edit'),
-                onPressed: () async {
-                  await Navigator.push(
-                      context, MaterialPageRoute(builder: (_) => ActivityFormScreen(existing: a)));
-                  await reload();
-                },
-              ),
-              TextButton.icon(
-                style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
-                icon: const Icon(Icons.delete_outline, size: 18),
-                label: const Text('Hapus'),
-                onPressed: () async {
-                  if (!await confirm(context, 'Hapus draft kegiatan ini?') || !context.mounted) return;
-                  await guarded(context, () async {
-                    await context.read<ApiClient>().delete('organizer/activities/${a.id}/');
-                  }, success: 'Draft dihapus.');
-                  await reload();
-                },
-              ),
-            ],
-            if (a.status == 'published')
-              TextButton.icon(
-                icon: const Icon(Icons.groups, size: 18),
-                label: const Text('Pendaftar'),
-                onPressed: () async {
-                  await Navigator.push(
-                      context, MaterialPageRoute(builder: (_) => ApplicationsScreen(activity: a)));
-                  await reload();
-                },
-              ),
-            if (a.bisaCatatDampak)
-              TextButton.icon(
-                icon: const Icon(Icons.eco, size: 18),
-                label: Text(a.dampak == null ? 'Catat dampak' : 'Lihat dampak'),
-                onPressed: () async {
-                  await Navigator.push(
-                      context, MaterialPageRoute(builder: (_) => ImpactScreen(activity: a)));
-                  await reload();
-                },
-              ),
-          ]),
-        ]),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(child: Text(a.nama, style: Theme.of(context).textTheme.titleMedium)),
+                StatusChip(a.status, _labels[a.status] ?? a.status),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(formatDate(a.tanggalMulai)),
+            Text('${a.namaLokasi}, ${a.kota}'),
+            Text(
+              'Kuota ${a.kuota} · ${a.jumlahPendaftar} pendaftar'
+              '${a.pendaftarMenunggu > 0 ? ' (${a.pendaftarMenunggu} menunggu)' : ''}',
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 4,
+              children: [
+                if (a.status == 'draft') ...[
+                  TextButton.icon(
+                    icon: const Icon(Icons.edit, size: 18),
+                    label: const Text('Edit'),
+                    onPressed: () async {
+                      await Navigator.push(context, MaterialPageRoute(builder: (_) => ActivityFormScreen(existing: a)));
+                      await reload();
+                    },
+                  ),
+                  TextButton.icon(
+                    style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
+                    icon: const Icon(Icons.delete_outline, size: 18),
+                    label: const Text('Hapus'),
+                    onPressed: () async {
+                      if (!await confirm(context, 'Hapus draft kegiatan ini?') || !context.mounted) return;
+                      await guarded(context, () async {
+                        await context.read<ApiClient>().delete('organizer/activities/${a.id}/');
+                      }, success: 'Draft dihapus.');
+                      await reload();
+                    },
+                  ),
+                ],
+                if (a.status == 'published')
+                  TextButton.icon(
+                    icon: const Icon(Icons.groups, size: 18),
+                    label: const Text('Pendaftar'),
+                    onPressed: () async {
+                      await Navigator.push(context, MaterialPageRoute(builder: (_) => ApplicationsScreen(activity: a)));
+                      await reload();
+                    },
+                  ),
+                if (a.bisaCatatDampak)
+                  TextButton.icon(
+                    icon: const Icon(Icons.eco, size: 18),
+                    label: Text(a.dampak == null ? 'Catat dampak' : 'Lihat dampak'),
+                    onPressed: () async {
+                      await Navigator.push(context, MaterialPageRoute(builder: (_) => ImpactScreen(activity: a)));
+                      await reload();
+                    },
+                  ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

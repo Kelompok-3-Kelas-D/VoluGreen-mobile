@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 
-import '../../core/auth_provider.dart';
 import '../../widgets/common.dart';
 import '../profile_screen.dart';
 import 'activity_moderation_page.dart';
@@ -12,8 +10,9 @@ import 'categories_page.dart';
 import 'organizations_page.dart';
 import 'reports_page.dart';
 
-/// Kerangka navigasi admin: navigation drawer berisi 6 halaman dengan badge
-/// jumlah antrean dari `GET admin/summary/`, disegarkan setiap ada keputusan.
+/// Kerangka navigasi admin: navigasi bawah dengan 5 tab dan badge jumlah
+/// antrean dari `GET admin/summary/`, disegarkan setiap ada keputusan.
+/// Kategori jarang diubah, jadi dibuka sebagai halaman dari kartu ringkasan.
 class AdminShell extends StatefulWidget {
   const AdminShell({super.key});
 
@@ -22,18 +21,18 @@ class AdminShell extends StatefulWidget {
 }
 
 class _AdminShellState extends State<AdminShell> {
-  int _index = AdminPage.summary;
+  int _page = AdminPage.summary;
   AdminSummary? _summary;
 
-  /// (ikon, ikon terpilih, label menu, judul app bar)
-  static const _items = [
-    (Icons.dashboard_outlined, Icons.dashboard, 'Ringkasan', 'Ringkasan'),
-    (Icons.verified_user_outlined, Icons.verified_user, 'Organisasi', 'Verifikasi organisasi'),
-    (Icons.fact_check_outlined, Icons.fact_check, 'Moderasi', 'Moderasi kegiatan'),
-    (Icons.category_outlined, Icons.category, 'Kategori', 'Kategori kegiatan'),
-    (Icons.flag_outlined, Icons.flag, 'Laporan', 'Laporan pengguna'),
-    (Icons.person_outline, Icons.person, 'Profil', 'Profil'),
+  /// (halaman, ikon, ikon terpilih, label tab, judul app bar)
+  static const _tabs = [
+    (AdminPage.summary, Icons.dashboard_outlined, Icons.dashboard, 'Ringkasan', 'Ringkasan'),
+    (AdminPage.organizations, Icons.verified_user_outlined, Icons.verified_user, 'Organisasi', 'Verifikasi organisasi'),
+    (AdminPage.activities, Icons.fact_check_outlined, Icons.fact_check, 'Moderasi', 'Moderasi kegiatan'),
+    (AdminPage.reports, Icons.flag_outlined, Icons.flag, 'Laporan', 'Laporan pengguna'),
+    (AdminPage.profile, Icons.person_outline, Icons.person, 'Profil', 'Profil'),
   ];
+
   @override
   void initState() {
     super.initState();
@@ -56,78 +55,50 @@ class _AdminShellState extends State<AdminShell> {
     _ => null,
   };
 
-  Widget _withBadge(int page, Widget icon) {
+  Widget _withBadge(int page, IconData icon) {
     final n = _badge(page) ?? 0;
-    return Badge(isLabelVisible: n > 0, label: Text('$n'), child: icon);
+    return Badge(isLabelVisible: n > 0, label: Text('$n'), child: Icon(icon));
   }
 
-  void _open(int page) {
-    setState(() => _index = page);
+  Future<void> _open(int page) async {
+    if (page == AdminPage.categories) {
+      await Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => Scaffold(
+            appBar: AppBar(title: const Text('Kategori kegiatan')),
+            body: CategoriesPage(onChanged: _refreshSummary),
+          ),
+        ),
+      );
+    } else {
+      setState(() => _page = page);
+    }
     _refreshSummary();
   }
 
   @override
   Widget build(BuildContext context) {
-    final user = context.watch<AuthProvider>().user!;
-    final total = _summary?.totalTindakan ?? 0;
+    final tab = _tabs.indexWhere((t) => t.$1 == _page);
     return Scaffold(
-      appBar: AppBar(
-        title: Text(_items[_index].$4),
-        leading: Builder(
-          builder: (ctx) => IconButton(
-            tooltip: 'Menu admin',
-            onPressed: () => Scaffold.of(ctx).openDrawer(),
-            icon: Badge(isLabelVisible: total > 0, label: Text('$total'), child: const Icon(Icons.menu)),
-          ),
-        ),
-      ),
-      drawer: GlassDrawer(
-        child: NavigationDrawer(
-          selectedIndex: _index,
-          onDestinationSelected: (i) {
-            Navigator.pop(context);
-            _open(i);
-          },
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(28, 24, 16, 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Row(
-                    children: [
-                      Icon(Icons.eco, color: kGreen, size: 20),
-                      SizedBox(width: 8),
-                      Text(
-                        'VoluGreen',
-                        style: TextStyle(color: kInk, fontSize: 18, fontWeight: FontWeight.w500),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Text('Admin · ${user.username}', style: const TextStyle(color: kInkMuted, fontSize: 13)),
-                ],
-              ),
-            ),
-            for (final (i, it) in _items.indexed) ...[
-              if (i == AdminPage.profile) const Divider(indent: 28, endIndent: 28),
-              NavigationDrawerDestination(
-                icon: _withBadge(i, Icon(it.$1)),
-                selectedIcon: _withBadge(i, Icon(it.$2)),
-                label: Text(it.$3),
-              ),
-            ],
-          ],
-        ),
-      ),
-      body: switch (_index) {
+      appBar: AppBar(title: Text(_tabs[tab].$5)),
+      body: switch (_page) {
         AdminPage.summary => AdminSummaryPage(onOpen: _open),
         AdminPage.organizations => OrganizationsPage(onChanged: _refreshSummary),
         AdminPage.activities => ActivityModerationPage(onChanged: _refreshSummary),
-        AdminPage.categories => CategoriesPage(onChanged: _refreshSummary),
         AdminPage.reports => ReportsPage(onChanged: _refreshSummary),
         _ => const ProfileScreen(),
       },
+      bottomNavigationBar: AppNavBar(
+        child: NavigationBar(
+          selectedIndex: tab,
+          onDestinationSelected: (i) => _open(_tabs[i].$1),
+          destinations: [
+            for (final t in _tabs)
+              NavigationDestination(icon: _withBadge(t.$1, t.$2), selectedIcon: _withBadge(t.$1, t.$3), label: t.$4),
+          ],
+        ),
+      ),
     );
   }
 }

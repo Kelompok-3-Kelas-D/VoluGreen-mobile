@@ -34,7 +34,7 @@ class _VolunteerShellState extends State<VolunteerShell> {
           const ProfileScreen(),
         ],
       ),
-      bottomNavigationBar: GlassBar(
+      bottomNavigationBar: AppNavBar(
         child: NavigationBar(
           selectedIndex: _index,
           onDestinationSelected: (i) => setState(() => _index = i),

@@ -41,8 +41,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
     final text = await askText(context, 'Refleksi partisipasi', hint: 'Ceritakan pengalamanmu (min. 5 karakter)');
     if (text == null || !mounted) return;
     await guarded(context, () async {
-      await context.read<ApiClient>().post(
-          'volunteer/registrations/${r.id}/reflection/', {'refleksi_relawan': text});
+      await context.read<ApiClient>().post('volunteer/registrations/${r.id}/reflection/', {'refleksi_relawan': text});
     }, success: 'Refleksi tersimpan.');
     await reload();
   }
@@ -53,30 +52,38 @@ class _HistoryScreenState extends State<HistoryScreen> {
       key: _key,
       load: _load,
       emptyText: 'Belum ada kegiatan yang selesai kamu ikuti',
-      header: Row(children: [
-        Expanded(child: StatTile('Kegiatan diikuti', _total)),
-        const SizedBox(width: 12),
-        Expanded(child: StatTile('Jam kontribusi', _hours)),
-      ]),
-      itemBuilder: (context, r, reload) => GlassCard(
+      header: Row(
+        children: [
+          Expanded(child: StatTile('Kegiatan diikuti', _total)),
+          const SizedBox(width: 12),
+          Expanded(child: StatTile('Jam kontribusi', _hours)),
+        ],
+      ),
+      itemBuilder: (context, r, reload) => AppCard(
         margin: const EdgeInsets.only(top: 12),
         child: Padding(
           padding: const EdgeInsets.all(16),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(r.kegiatanNama, style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 4),
-            Text('${formatDate(r.tanggalMulai)} · ${r.jamKontribusi} jam',
-                style: const TextStyle(color: kInkMuted, fontFeatures: kTabular)),
-            if (r.catatanDampak.isNotEmpty) Text('Dampak: ${r.catatanDampak}'),
-            const SizedBox(height: 8),
-            if (r.refleksi.isNotEmpty)
-              Text('Refleksimu: ${r.refleksi}', style: const TextStyle(color: kInkSecondary))
-            else
-              TextButton.icon(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(r.kegiatanNama, style: Theme.of(context).textTheme.titleMedium),
+              const SizedBox(height: 4),
+              Text(
+                '${formatDate(r.tanggalMulai)} · ${r.jamKontribusi} jam',
+                style: const TextStyle(color: kInkMuted, fontFeatures: kTabular),
+              ),
+              if (r.catatanDampak.isNotEmpty) Text('Dampak: ${r.catatanDampak}'),
+              const SizedBox(height: 8),
+              if (r.refleksi.isNotEmpty)
+                Text('Refleksimu: ${r.refleksi}', style: const TextStyle(color: kInkSecondary))
+              else
+                TextButton.icon(
                   onPressed: () => _reflect(r, reload),
                   icon: const Icon(Icons.edit_note),
-                  label: const Text('Tulis refleksi')),
-          ]),
+                  label: const Text('Tulis refleksi'),
+                ),
+            ],
+          ),
         ),
       ),
     );
