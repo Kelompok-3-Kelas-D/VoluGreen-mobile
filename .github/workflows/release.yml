@@ -19,9 +19,9 @@ jobs:
     env:
       HAS_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
@@ -54,7 +54,15 @@ jobs:
           VOLUGREEN_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           VOLUGREEN_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          flutter build apk --release --dart-define=GOOGLE_SERVER_CLIENT_ID=${{ vars.GOOGLE_SERVER_CLIENT_ID }}
+          set +e
+          flutter build apk --release --dart-define=GOOGLE_SERVER_CLIENT_ID=${{ vars.GOOGLE_SERVER_CLIENT_ID }} 2>&1 | tee build.log
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then
+            # Ringkasan galat sebagai anotasi agar terbaca tanpa membuka log lengkap.
+            msg=$(grep -n -A25 -E "What went wrong|error:|Error:|FAILURE|Exception" build.log | head -80 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+            echo "::error title=Build APK gagal::${msg}"
+            exit "$status"
+          fi
           cp build/app/outputs/flutter-apk/app-release.apk VoluGreen.apk
 
       - uses: actions/upload-artifact@v4
