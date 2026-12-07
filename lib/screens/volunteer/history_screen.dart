@@ -197,13 +197,22 @@ class _MetricTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: kControlFill, borderRadius: BorderRadius.circular(12)),
+      decoration: BoxDecoration(
+        color: kGlassOnForest,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0x26FFFFFF)),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(value, style: VgText.metric.copyWith(fontSize: 28)),
+          Text(value, style: VgText.metric.copyWith(fontSize: 32, color: kSun, fontWeight: FontWeight.w800)),
           const SizedBox(height: 4),
-          Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: VgText.metaLabel),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: VgText.metaLabel.copyWith(color: kOnForestMuted),
+          ),
         ],
       ),
     );

@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/api_client.dart';
+import '../../core/device_location.dart';
 import '../../core/models.dart';
 import '../../widgets/common.dart';
 import 'activity_detail_screen.dart';
@@ -28,6 +31,10 @@ class _ExploreScreenState extends State<ExploreScreen> {
   DateTime? _from;
   DateTime? _until;
   bool _map = false;
+
+  /// Posisi perangkat saat filter "Terdekat" aktif.
+  Position? _here;
+  bool _locating = false;
   List<Category> _categories = [];
   List<String> _cities = [];
   late Future<List<Activity>> _future = _load();
@@ -68,6 +75,40 @@ class _ExploreScreenState extends State<ExploreScreen> {
       for (final a in res['results'] as List)
         Activity.fromJson(a as Map<String, dynamic>),
     ];
+  }
+
+  Future<void> _toggleNearest() async {
+    if (_here != null) {
+      setState(() => _here = null);
+      return;
+    }
+    setState(() => _locating = true);
+    try {
+      final here = await DeviceLocation.current();
+      if (!mounted) return;
+      HapticFeedback.mediumImpact();
+      setState(() => _here = here);
+    } on ApiException catch (e) {
+      if (mounted) showSnack(context, e.message, error: true);
+    } finally {
+      if (mounted) setState(() => _locating = false);
+    }
+  }
+
+  /// Jarak tiap kegiatan dari posisi perangkat, bila "Terdekat" aktif.
+  Map<int, double> _distances(List<Activity> items) {
+    final here = _here;
+    if (here == null) return const {};
+    return {
+      for (final a in items)
+        if (a.hasCoordinates) a.id: DeviceLocation.km(here, a.latitude!, a.longitude!),
+    };
+  }
+
+  /// Urutkan dari yang terdekat; kegiatan tanpa koordinat di akhir.
+  List<Activity> _sorted(List<Activity> items, Map<int, double> km) {
+    if (km.isEmpty) return items;
+    return [...items]..sort((a, b) => (km[a.id] ?? double.infinity).compareTo(km[b.id] ?? double.infinity));
   }
 
   void _refresh() => setState(() {
@@ -156,6 +197,18 @@ class _ExploreScreenState extends State<ExploreScreen> {
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 12),
             children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+                child: FilterChip(
+                  avatar: _locating
+                      ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                      : Icon(_here == null ? Icons.near_me_outlined : Icons.near_me, size: 18),
+                  showCheckmark: false,
+                  label: Text(_locating ? 'Mencari lokasi' : 'Terdekat'),
+                  selected: _here != null,
+                  onSelected: _locating ? null : (_) => _toggleNearest(),
+                ),
+              ),
               for (final p in const {
                 'upcoming': 'Akan datang',
                 'past': 'Sebelumnya',
@@ -270,16 +323,18 @@ class _ExploreScreenState extends State<ExploreScreen> {
               }
               if (snap.hasError)
                 return ErrorState(message: '${snap.error}', onRetry: _refresh);
-              final items = snap.data!;
+              final km = _distances(snap.data!);
+              final items = _sorted(snap.data!, km);
               if (items.isEmpty) {
                 return _EmptyExploreState(map: _map);
               }
               return _map
-                  ? _MapView(items: items, guest: widget.guest)
+                  ? _MapView(items: items, guest: widget.guest, here: _here)
                   : _ListView(
                       items: items,
                       guest: widget.guest,
                       onChanged: _refresh,
+                      distances: km,
                     );
             },
           ),
@@ -294,10 +349,12 @@ class _ListView extends StatelessWidget {
     required this.items,
     required this.guest,
     required this.onChanged,
+    this.distances = const {},
   });
   final List<Activity> items;
   final bool guest;
   final VoidCallback onChanged;
+  final Map<int, double> distances;
 
   @override
   Widget build(BuildContext context) => RefreshIndicator(
@@ -306,8 +363,12 @@ class _ListView extends StatelessWidget {
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.all(16),
       itemCount: items.length,
-      itemBuilder: (context, i) =>
-          ActivityCard(activity: items[i], guest: guest, onReturn: onChanged),
+      itemBuilder: (context, i) => ActivityCard(
+        activity: items[i],
+        guest: guest,
+        onReturn: onChanged,
+        distanceKm: distances[items[i].id],
+      ),
     ),
   );
 }
@@ -319,11 +380,15 @@ class ActivityCard extends StatelessWidget {
     required this.guest,
     this.onReturn,
     this.trailing,
+    this.distanceKm,
   });
   final Activity activity;
   final bool guest;
   final VoidCallback? onReturn;
   final Widget? trailing;
+
+  /// Jarak dari posisi perangkat, tampil saat filter "Terdekat" aktif.
+  final double? distanceKm;
 
   @override
   Widget build(BuildContext context) {
@@ -398,6 +463,23 @@ class ActivityCard extends StatelessWidget {
                     a.sudahLewat ? 'Sudah berlalu' : 'Sisa ${a.sisaKuota} dari ${a.kuota} kuota',
                     style: const TextStyle(color: kInkMuted, fontSize: 13, fontFeatures: kTabular),
                   ),
+                  if (distanceKm != null)
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.near_me, size: 14, color: kGreen),
+                        const SizedBox(width: 4),
+                        Text(
+                          '${distanceKm!.toStringAsFixed(1)} km',
+                          style: const TextStyle(
+                            color: kGreen,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            fontFeatures: kTabular,
+                          ),
+                        ),
+                      ],
+                    ),
                 ],
               ),
             ],
@@ -409,9 +491,10 @@ class ActivityCard extends StatelessWidget {
 }
 
 class _MapView extends StatelessWidget {
-  const _MapView({required this.items, required this.guest});
+  const _MapView({required this.items, required this.guest, this.here});
   final List<Activity> items;
   final bool guest;
+  final Position? here;
 
   @override
   Widget build(BuildContext context) {
@@ -441,7 +524,8 @@ class _MapView extends StatelessWidget {
         ],
       );
     }
-    final points = [for (final a in pins) LatLng(a.latitude!, a.longitude!)];
+    final me = here == null ? null : LatLng(here!.latitude, here!.longitude);
+    final points = [for (final a in pins) LatLng(a.latitude!, a.longitude!), ?me];
     return FlutterMap(
       options: MapOptions(
         initialCameraFit: points.length == 1
@@ -475,6 +559,20 @@ class _MapView extends StatelessWidget {
                     ),
                   ),
                   child: const Icon(Icons.location_on, color: kGreen, size: 40),
+                ),
+              ),
+            if (me != null)
+              Marker(
+                point: me,
+                width: 22,
+                height: 22,
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF2F7BEA),
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white, width: 3),
+                    boxShadow: const [BoxShadow(color: Color(0x552F7BEA), blurRadius: 12, spreadRadius: 4)],
+                  ),
                 ),
               ),
           ],

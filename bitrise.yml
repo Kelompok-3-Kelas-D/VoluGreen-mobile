@@ -1,0 +1,51 @@
+format_version: "13"
+default_step_lib_source: https://github.com/bitrise-io/bitrise-steplib.git
+project_type: flutter
+
+# Panduan singkat ada di README bagian "Rilis APK".
+# Kunci rilis: unggah volugreen-release.jks di Bitrise > App settings >
+# Code signing > Android keystore. Tanpa itu APK ditandatangani kunci debug.
+# Opsional: env GOOGLE_SERVER_CLIENT_ID untuk tombol masuk dengan Google.
+
+trigger_map:
+- push_branch: main
+  workflow: release-apk
+- tag: "v*"
+  workflow: release-apk
+
+workflows:
+  release-apk:
+    steps:
+    - activate-ssh-key@4:
+        run_if: '{{getenv "SSH_RSA_PRIVATE_KEY" | ne ""}}'
+    - git-clone@8: {}
+    - set-java-version@1:
+        inputs:
+        - set_java_version: "17"
+    - flutter-installer@0:
+        inputs:
+        - version: 3.50.1
+        - is_update: "false"
+    - script@1:
+        title: Analisis dan tes
+        inputs:
+        - content: |-
+            set -ex
+            flutter pub get
+            flutter analyze --no-fatal-infos
+            flutter test
+    - script@1:
+        title: Build APK rilis
+        inputs:
+        - content: |-
+            set -ex
+            if [ -n "${BITRISEIO_ANDROID_KEYSTORE_URL:-}" ]; then
+              curl -sSfL "$BITRISEIO_ANDROID_KEYSTORE_URL" -o "$BITRISE_SOURCE_DIR/release.jks"
+              export VOLUGREEN_KEYSTORE="$BITRISE_SOURCE_DIR/release.jks"
+              export VOLUGREEN_KEYSTORE_PASSWORD="$BITRISEIO_ANDROID_KEYSTORE_PASSWORD"
+              export VOLUGREEN_KEY_ALIAS="$BITRISEIO_ANDROID_KEYSTORE_ALIAS"
+              export VOLUGREEN_KEY_PASSWORD="$BITRISEIO_ANDROID_KEYSTORE_PRIVATE_KEY_PASSWORD"
+            fi
+            flutter build apk --release --dart-define=GOOGLE_SERVER_CLIENT_ID="${GOOGLE_SERVER_CLIENT_ID:-}"
+            cp build/app/outputs/flutter-apk/app-release.apk "$BITRISE_DEPLOY_DIR/VoluGreen.apk"
+    - deploy-to-bitrise-io@2: {}

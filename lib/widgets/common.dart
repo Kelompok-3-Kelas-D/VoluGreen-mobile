@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../core/api_client.dart';
 
@@ -7,13 +8,13 @@ import 'surfaces.dart';
 export 'surfaces.dart';
 
 /// Aksen merek, satu-satunya warna di kerangka aplikasi.
-const kGreen = Color(0xFF2E7D4F);
+const kGreen = Color(0xFF17694A);
 
 /// Ramp netral dengan sedikit rona lumut. Permukaan, garis, dan teks diambil
 /// dari sini agar warna tersisa untuk status dan aksi utama.
-const kPage = Color(0xFFF6F7F5);
+const kPage = kPageTint;
 const kCard = Color(0xFFFFFFFF);
-const kRaised = Color(0xFFEEF0ED);
+const kRaised = Color(0xFFE8EEE9);
 const kInk = Color(0xFF18201B);
 const kInkSecondary = Color(0xFF4F5952);
 const kInkMuted = Color(0xFF6B756E);
@@ -79,6 +80,7 @@ void showSnack(BuildContext context, String message, {bool error = false}) {
 Future<bool> guarded(BuildContext context, Future<void> Function() action, {String? success}) async {
   try {
     await action();
+    HapticFeedback.lightImpact();
     if (context.mounted && success != null) showSnack(context, success);
     return true;
   } on ApiException catch (e) {
@@ -203,7 +205,12 @@ class StatusChip extends StatelessWidget {
         const SizedBox(width: 8),
         Text(
           label,
-          style: const TextStyle(color: kInkSecondary, fontSize: 12, fontWeight: FontWeight.w500, height: 1.3),
+          style: TextStyle(
+            color: OnForest.of(context) ? kOnForestMuted : kInkSecondary,
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            height: 1.3,
+          ),
         ),
       ],
     ),

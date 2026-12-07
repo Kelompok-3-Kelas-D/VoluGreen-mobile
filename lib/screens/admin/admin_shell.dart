@@ -55,11 +55,6 @@ class _AdminShellState extends State<AdminShell> {
     _ => null,
   };
 
-  Widget _withBadge(int page, IconData icon) {
-    final n = _badge(page) ?? 0;
-    return Badge(isLabelVisible: n > 0, label: Text('$n'), child: Icon(icon));
-  }
-
   Future<void> _open(int page) async {
     if (page == AdminPage.categories) {
       await Navigator.push(
@@ -81,7 +76,7 @@ class _AdminShellState extends State<AdminShell> {
   Widget build(BuildContext context) {
     final tab = _tabs.indexWhere((t) => t.$1 == _page);
     return Scaffold(
-      appBar: AppBar(title: Text(_tabs[tab].$5)),
+      appBar: largeTitleBar(_tabs[tab].$5),
       body: switch (_page) {
         AdminPage.summary => AdminSummaryPage(onOpen: _open),
         AdminPage.organizations => OrganizationsPage(onChanged: _refreshSummary),
@@ -89,15 +84,13 @@ class _AdminShellState extends State<AdminShell> {
         AdminPage.reports => ReportsPage(onChanged: _refreshSummary),
         _ => const ProfileScreen(),
       },
-      bottomNavigationBar: AppNavBar(
-        child: NavigationBar(
-          selectedIndex: tab,
-          onDestinationSelected: (i) => _open(_tabs[i].$1),
-          destinations: [
-            for (final t in _tabs)
-              NavigationDestination(icon: _withBadge(t.$1, t.$2), selectedIcon: _withBadge(t.$1, t.$3), label: t.$4),
-          ],
-        ),
+      bottomNavigationBar: GlassTabBar(
+        index: tab,
+        onSelect: (i) => _open(_tabs[i].$1),
+        tabs: [
+          for (final t in _tabs)
+            GlassTab(icon: t.$2, selectedIcon: t.$3, label: t.$4, badge: _badge(t.$1) ?? 0),
+        ],
       ),
     );
   }

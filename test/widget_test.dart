@@ -9,18 +9,22 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:volugreen_mobile/core/api_client.dart';
 import 'package:volugreen_mobile/core/auth_provider.dart';
 import 'package:volugreen_mobile/main.dart';
+import 'package:volugreen_mobile/widgets/surfaces.dart';
 
 void main() {
-  Future<void> pumpApp(WidgetTester tester, AuthProvider auth) =>
-      tester.pumpWidget(
-        MultiProvider(
-          providers: [
-            Provider<ApiClient>.value(value: auth.api),
-            ChangeNotifierProvider<AuthProvider>.value(value: auth),
-          ],
-          child: const VoluGreenApp(),
-        ),
-      );
+  /// Memompa aplikasi lalu menunggu layar pembuka selesai.
+  Future<void> pumpApp(WidgetTester tester, AuthProvider auth) async {
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          Provider<ApiClient>.value(value: auth.api),
+          ChangeNotifierProvider<AuthProvider>.value(value: auth),
+        ],
+        child: const VoluGreenApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
 
   testWidgets('tanpa sesi, aplikasi menampilkan layar masuk', (tester) async {
     final api = ApiClient();
@@ -122,7 +126,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Dashboard penyelenggara'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(NavigationDestination, 'Profil'));
+    await tester.tap(find.descendant(of: find.byType(GlassTabBar), matching: find.text('Profil')));
     await tester.pumpAndSettle();
     expect(find.text('Menunggu verifikasi'), findsOneWidget);
     final editProfile = find.text('Ubah profil');

@@ -227,9 +227,8 @@ class _AttentionCard extends StatelessWidget {
       if (s.pendaftarMenunggu > 0) '${s.pendaftarMenunggu} pendaftar',
       if (s.perluLaporanDampak > 0) '${s.perluLaporanDampak} laporan dampak',
     ];
-    return AppCard(
-      margin: EdgeInsets.zero,
-      radius: 20,
+    return ForestHero(
+      padding: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
@@ -241,7 +240,7 @@ class _AttentionCard extends StatelessWidget {
                 const SizedBox(width: 8),
                 Text(
                   total == 0 ? 'Tidak ada antrean' : 'Menunggu tindakanmu',
-                  style: const TextStyle(color: kInkSecondary, fontSize: 13, fontWeight: FontWeight.w500),
+                  style: const TextStyle(color: kOnForestMuted, fontSize: 13, fontWeight: FontWeight.w500),
                 ),
               ],
             ),
@@ -249,12 +248,12 @@ class _AttentionCard extends StatelessWidget {
             Text(
               '$total',
               style: Theme.of(context).textTheme.displaySmall
-                  ?.copyWith(color: kInk, fontWeight: FontWeight.w600, fontFeatures: kTabular, height: 1),
+                  ?.copyWith(color: kSun, fontWeight: FontWeight.w800, fontFeatures: kTabular, height: 1),
             ),
             const SizedBox(height: 8),
             Text(
               total == 0 ? 'Semua pendaftar sudah diputuskan dan laporan dampak sudah dikirim' : parts.join(' · '),
-              style: const TextStyle(color: kInkSecondary, fontSize: 14, fontFeatures: kTabular),
+              style: const TextStyle(color: kOnForestMuted, fontSize: 14, fontFeatures: kTabular),
             ),
           ],
         ),

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'api_client.dart';
+import 'google_auth.dart';
 import 'models.dart';
 
 class AuthProvider extends ChangeNotifier {
@@ -48,6 +49,15 @@ class AuthProvider extends ChangeNotifier {
       'password': password,
     });
     await _startSession(result);
+  }
+
+  /// Masuk dengan Google. Mengembalikan `false` bila pengguna membatalkan.
+  Future<bool> loginWithGoogle() async {
+    final idToken = await GoogleAuth.idToken();
+    if (idToken == null) return false;
+    final result = await api.postPublic('auth/google/', {'id_token': idToken});
+    await _startSession(result);
+    return true;
   }
 
   Future<void> register(Map<String, dynamic> body) async {
@@ -116,6 +126,7 @@ class AuthProvider extends ChangeNotifier {
   Future<void> discardRestoredSession() => _expire();
 
   Future<void> _expire() async {
+    await GoogleAuth.signOut();
     api.token = null;
     user = null;
     restoreError = null;

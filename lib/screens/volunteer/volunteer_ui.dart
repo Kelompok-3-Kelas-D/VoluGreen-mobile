@@ -354,9 +354,8 @@ class VgHeroBanner extends StatelessWidget {
     final sub = subtitle;
     final extra = bottom;
     final side = trailing;
-    return AppCard(
-      margin: EdgeInsets.zero,
-      radius: 20,
+    return ForestHero(
+      padding: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
@@ -364,8 +363,15 @@ class VgHeroBanner extends StatelessWidget {
           children: [
             Row(
               children: [
+                Icon(eyebrowIcon, size: 16, color: kSun),
+                const SizedBox(width: 8),
                 Expanded(
-                  child: Text(eyebrow, maxLines: 1, overflow: TextOverflow.ellipsis, style: VgText.eyebrow),
+                  child: Text(
+                    eyebrow,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: VgText.eyebrow.copyWith(color: kSun, fontWeight: FontWeight.w600),
+                  ),
                 ),
                 if (side != null) ...[const SizedBox(width: 12), Flexible(child: side)],
               ],
@@ -374,16 +380,16 @@ class VgHeroBanner extends StatelessWidget {
             Text(
               title,
               style: const TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.w600,
-                letterSpacing: -0.4,
-                height: 1.2,
-                color: kInk,
+                fontSize: 26,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.9,
+                height: 1.15,
+                color: kOnForest,
               ),
             ),
             if (sub != null) ...[
               const SizedBox(height: 8),
-              Text(sub, style: VgText.body),
+              Text(sub, style: VgText.body.copyWith(color: kOnForestMuted)),
             ],
             if (extra != null) ...[const SizedBox(height: 16), extra],
           ],
@@ -402,19 +408,31 @@ class VgHeroStatStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final dark = OnForest.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
-      decoration: BoxDecoration(color: kControlFill, borderRadius: BorderRadius.circular(12)),
+      decoration: BoxDecoration(
+        color: dark ? kGlassOnForest : kControlFill,
+        borderRadius: BorderRadius.circular(16),
+        border: dark ? Border.all(color: const Color(0x26FFFFFF)) : null,
+      ),
       child: Row(
         children: [
           for (var i = 0; i < items.length; i++) ...[
-            if (i > 0) Container(width: 1, height: 32, color: kSurfaceLine),
+            if (i > 0) Container(width: 1, height: 32, color: dark ? const Color(0x26FFFFFF) : kSurfaceLine),
             Expanded(
               child: Column(
                 children: [
-                  Text(items[i].$1, style: VgText.metric.copyWith(fontSize: 22)),
+                  Text(
+                    items[i].$1,
+                    style: VgText.metric.copyWith(fontSize: 22, color: dark ? kSun : null),
+                  ),
                   const SizedBox(height: 4),
-                  Text(items[i].$2, textAlign: TextAlign.center, style: VgText.metaLabel),
+                  Text(
+                    items[i].$2,
+                    textAlign: TextAlign.center,
+                    style: VgText.metaLabel.copyWith(color: dark ? kOnForestMuted : null),
+                  ),
                 ],
               ),
             ),
@@ -441,10 +459,12 @@ class VgHeroMeta extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.only(top: 2),
-            child: Icon(icon, size: 16, color: kInkMuted),
+            child: Icon(icon, size: 16, color: OnForest.of(context) ? kSun : kInkMuted),
           ),
           const SizedBox(width: 8),
-          Expanded(child: Text(text, style: VgText.body)),
+          Expanded(
+            child: Text(text, style: VgText.body.copyWith(color: OnForest.of(context) ? kOnForest : null)),
+          ),
         ],
       ),
     );
@@ -461,12 +481,19 @@ class VgGoldPill extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(color: kControlFill, borderRadius: BorderRadius.circular(8)),
+      decoration: BoxDecoration(
+        color: OnForest.of(context) ? kSun : kControlFill,
+        borderRadius: BorderRadius.circular(20),
+      ),
       child: Text(
         text,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: kInkSecondary),
+        style: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          color: OnForest.of(context) ? kSunInk : kInkSecondary,
+        ),
       ),
     );
   }

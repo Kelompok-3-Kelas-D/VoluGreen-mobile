@@ -195,9 +195,8 @@ class _AttentionCard extends StatelessWidget {
       if (s.kegiatanMenunggu > 0) '${s.kegiatanMenunggu} kegiatan',
       if (s.laporanTerbuka > 0) '${s.laporanTerbuka} laporan',
     ];
-    return AppCard(
-      margin: EdgeInsets.zero,
-      radius: 20,
+    return ForestHero(
+      padding: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
         child: Column(
@@ -209,7 +208,7 @@ class _AttentionCard extends StatelessWidget {
                 const SizedBox(width: 8),
                 Text(
                   total == 0 ? 'Antrean kosong' : 'Menunggu keputusanmu',
-                  style: const TextStyle(color: kInkSecondary, fontSize: 13, fontWeight: FontWeight.w500),
+                  style: const TextStyle(color: kOnForestMuted, fontSize: 13, fontWeight: FontWeight.w500),
                 ),
               ],
             ),
@@ -217,12 +216,12 @@ class _AttentionCard extends StatelessWidget {
             Text(
               '$total',
               style: Theme.of(context).textTheme.displaySmall
-                  ?.copyWith(color: kInk, fontWeight: FontWeight.w600, fontFeatures: kTabular, height: 1),
+                  ?.copyWith(color: kSun, fontWeight: FontWeight.w800, fontFeatures: kTabular, height: 1),
             ),
             const SizedBox(height: 8),
             Text(
               total == 0 ? 'Semua organisasi, kegiatan, dan laporan sudah ditinjau' : parts.join(' · '),
-              style: const TextStyle(color: kInkSecondary, fontSize: 14, fontFeatures: kTabular),
+              style: const TextStyle(color: kOnForestMuted, fontSize: 14, fontFeatures: kTabular),
             ),
           ],
         ),

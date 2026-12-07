@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:volugreen_mobile/widgets/surfaces.dart';
 import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 import 'package:volugreen_mobile/core/api_client.dart';
@@ -70,7 +71,7 @@ void main() {
   testWidgets('navigasi bawah admin menampilkan badge antrean', (tester) async {
     await pump(tester, const AdminShell(), wrapScaffold: false);
     await tester.pumpAndSettle();
-    final nav = find.byType(NavigationBar);
+    final nav = find.byType(GlassTabBar);
     expect(find.descendant(of: nav, matching: find.text('Moderasi')), findsOneWidget);
     expect(find.descendant(of: nav, matching: find.text('2')), findsWidgets); // badge kegiatan menunggu
     // Kategori dibuka dari kartu ringkasan sebagai halaman tersendiri.

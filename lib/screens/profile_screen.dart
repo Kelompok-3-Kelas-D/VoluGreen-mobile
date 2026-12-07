@@ -8,6 +8,7 @@ import '../widgets/common.dart';
 import 'admin/report_form_screen.dart';
 import 'auth/auth_form.dart';
 import 'explore/bookmarks_screen.dart';
+import 'privacy_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -55,43 +56,62 @@ class _ProfileScreenState extends State<ProfileScreen> {
         padding: const EdgeInsets.all(16),
         physics: const AlwaysScrollableScrollPhysics(),
         children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            child: Column(
+          ForestHero(
+            child: Row(
               children: [
                 CircleAvatar(
-                  radius: 32,
-                  backgroundColor: kRaised,
-                  foregroundColor: kInkSecondary,
+                  radius: 30,
+                  backgroundColor: kSun,
+                  foregroundColor: kSunInk,
                   child: Text(
                     name.characters.first.toUpperCase(),
-                    style: theme.textTheme.headlineSmall?.copyWith(color: kInkSecondary),
+                    style: theme.textTheme.headlineSmall?.copyWith(color: kSunInk, fontWeight: FontWeight.w800),
                   ),
                 ),
-                const SizedBox(height: 12),
-                Text(name, textAlign: TextAlign.center, style: theme.textTheme.titleLarge),
-                const SizedBox(height: 4),
-                Text(
-                  user.email.isEmpty ? user.username : user.email,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: kInkMuted),
-                ),
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 16,
-                  runSpacing: 8,
-                  alignment: WrapAlignment.center,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Text(role, style: const TextStyle(color: kInkSecondary, fontWeight: FontWeight.w500)),
-                    if (user.isOrganizer && organizationStatus != null)
-                      StatusChip(organizationStatus, switch (organizationStatus) {
-                        'pending' => 'Menunggu verifikasi',
-                        'verified' => 'Terverifikasi',
-                        'rejected' => 'Ditolak',
-                        _ => organizationStatus,
-                      }),
-                  ],
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        name,
+                        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, letterSpacing: -.5),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        user.email.isEmpty ? user.username : user.email,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: kOnForestMuted, fontSize: 13),
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 12,
+                        runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: kGlassOnForest,
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Text(
+                              role,
+                              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: kSun),
+                            ),
+                          ),
+                          if (user.isOrganizer && organizationStatus != null)
+                            StatusChip(organizationStatus, switch (organizationStatus) {
+                              'pending' => 'Menunggu verifikasi',
+                              'verified' => 'Terverifikasi',
+                              'rejected' => 'Ditolak',
+                              _ => organizationStatus,
+                            }),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -102,14 +122,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
               child: Column(
                 children: [
                   ListTile(
-                    leading: const Icon(Icons.phone_outlined),
+                    leading: const GlassIcon(Icons.phone_outlined, color: Color(0xFF2F9E6E), size: 32),
                     title: const Text('Nomor HP'),
                     subtitle: Text(
                       user.phone.isEmpty ? 'Belum diisi' : user.phone,
                     ),
                   ),
                   ListTile(
-                    leading: const Icon(Icons.place_outlined),
+                    leading: const GlassIcon(Icons.place_outlined, color: Color(0xFFE0793C), size: 32),
                     title: const Text('Kota'),
                     subtitle: Text(
                       user.city.isEmpty ? 'Belum diisi' : user.city,
@@ -117,19 +137,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                   if (user.isOrganizer && organizationType != null)
                     ListTile(
-                      leading: const Icon(Icons.groups_outlined),
+                      leading: const GlassIcon(Icons.groups_outlined, color: Color(0xFF3C7BD9), size: 32),
                       title: const Text('Jenis organisasi'),
                       subtitle: Text(organizationType),
                     ),
                   if (user.isOrganizer &&
                       user.organizationDescription.isNotEmpty)
                     ListTile(
-                      leading: const Icon(Icons.description_outlined),
+                      leading: const GlassIcon(Icons.description_outlined, color: Color(0xFF7A6AD8), size: 32),
                       title: const Text('Tentang organisasi'),
                       subtitle: Text(user.organizationDescription),
                     ),
                   ListTile(
-                    leading: const Icon(Icons.edit_outlined),
+                    leading: const GlassIcon(Icons.edit_outlined, color: Color(0xFF17694A), size: 32),
                     title: const Text('Ubah profil'),
                     trailing: const Icon(Icons.chevron_right),
                     enabled: !_loggingOut,
@@ -142,7 +162,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             child: Column(
               children: [
                 ListTile(
-                  leading: const Icon(Icons.lock_outline),
+                  leading: const GlassIcon(Icons.lock_outline, color: Color(0xFF5B6B63), size: 32),
                   title: const Text('Ganti kata sandi'),
                   trailing: const Icon(Icons.chevron_right),
                   enabled: !_loggingOut,
@@ -150,21 +170,27 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 if (user.isVolunteer)
                   ListTile(
-                    leading: const Icon(Icons.bookmark_outline),
+                    leading: const GlassIcon(Icons.bookmark_outline, color: Color(0xFFD9A21E), size: 32),
                     title: const Text('Arsip kegiatan'),
                     trailing: const Icon(Icons.chevron_right),
                     enabled: !_loggingOut,
                     onTap: () => _open(const BookmarksScreen()),
                   ),
                 ListTile(
-                  leading: const Icon(Icons.flag_outlined),
+                  leading: const GlassIcon(Icons.flag_outlined, color: Color(0xFFD9483B), size: 32),
                   title: const Text('Laporkan masalah'),
                   trailing: const Icon(Icons.chevron_right),
                   enabled: !_loggingOut,
                   onTap: () => _open(const ReportFormScreen()),
                 ),
                 ListTile(
-                  leading: const Icon(Icons.logout),
+                  leading: const GlassIcon(Icons.shield_outlined, color: Color(0xFF0F3D2C), size: 32),
+                  title: const Text('Kebijakan privasi'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => _open(const PrivacyScreen()),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.logout_rounded),
                   iconColor: theme.colorScheme.error,
                   textColor: theme.colorScheme.error,
                   title: Text(_loggingOut ? 'Sedang keluar…' : 'Keluar'),

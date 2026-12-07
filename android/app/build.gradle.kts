@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
@@ -5,7 +7,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.volugreen_mobile"
+    namespace = "com.kelompok3d.volugreen"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -15,8 +17,7 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.volugreen_mobile"
+        applicationId = "com.kelompok3d.volugreen"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -29,11 +30,29 @@ android {
         versionName = flutter.versionName
     }
 
+    // Kunci rilis dibaca dari android/key.properties (tidak di-commit) atau dari
+    // variabel lingkungan CI. Tanpa keduanya, APK rilis ditandatangani kunci debug.
+    val keyProps = Properties().apply {
+        val f = rootProject.file("key.properties")
+        if (f.exists()) f.inputStream().use { load(it) }
+    }
+    fun secret(name: String, env: String): String? = keyProps.getProperty(name) ?: System.getenv(env)
+    val storePath = secret("storeFile", "VOLUGREEN_KEYSTORE")
+
+    signingConfigs {
+        if (storePath != null && file(storePath).exists()) {
+            create("release") {
+                storeFile = file(storePath)
+                storePassword = secret("storePassword", "VOLUGREEN_KEYSTORE_PASSWORD")
+                keyAlias = secret("keyAlias", "VOLUGREEN_KEY_ALIAS")
+                keyPassword = secret("keyPassword", "VOLUGREEN_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
     }
 }

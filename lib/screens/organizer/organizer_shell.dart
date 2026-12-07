@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../widgets/common.dart';
 import '../profile_screen.dart';
 import 'activity_form_screen.dart';
 import 'organizer_activities_screen.dart';
@@ -57,7 +58,7 @@ class _OrganizerShellState extends State<OrganizerShell> {
   Widget build(BuildContext context) {
     final todo = _summary?.totalTindakan ?? 0;
     return Scaffold(
-      appBar: AppBar(title: Text(_titles[_index])),
+      appBar: largeTitleBar(_titles[_index]),
       body: IndexedStack(
         index: _index,
         children: [
@@ -81,26 +82,18 @@ class _OrganizerShellState extends State<OrganizerShell> {
               onPressed: _submitActivity,
             )
           : null,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: _open,
-        destinations: [
-          const NavigationDestination(
-            icon: Icon(Icons.dashboard_outlined),
-            label: 'Ringkasan',
-          ),
-          NavigationDestination(
-            icon: Badge(
-              isLabelVisible: todo > 0,
-              label: Text('$todo'),
-              child: const Icon(Icons.event_note_outlined),
-            ),
+      bottomNavigationBar: GlassTabBar(
+        index: _index,
+        onSelect: _open,
+        tabs: [
+          const GlassTab(icon: Icons.space_dashboard_outlined, selectedIcon: Icons.space_dashboard, label: 'Ringkasan'),
+          GlassTab(
+            icon: Icons.event_note_outlined,
+            selectedIcon: Icons.event_note,
             label: 'Kegiatan',
+            badge: todo,
           ),
-          const NavigationDestination(
-            icon: Icon(Icons.person_outline),
-            label: 'Profil',
-          ),
+          const GlassTab(icon: Icons.person_outline, selectedIcon: Icons.person, label: 'Profil'),
         ],
       ),
     );

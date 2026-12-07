@@ -21,7 +21,9 @@ Relawan dapat mencari dan mendaftar kegiatan seperti aksi bersih lingkungan, urb
 - Repositori web (Django + REST API): https://github.com/Kelompok-3-Kelas-D/VoluGreen
 - Situs web / server API (PWS): https://rayhan-fairuz51-volugreen.pws.cs.ui.ac.id/
 - Desain Figma: https://www.figma.com/design/ffTeu2AFsZg3GF3bK5UDJX/VoluGreen---UI-UX-Design
-- APK: _menyusul_
+- APK terbaru: https://github.com/Kelompok-3-Kelas-D/VoluGreen-mobile/releases/latest/download/VoluGreen.apk
+- Halaman rilis: https://github.com/Kelompok-3-Kelas-D/VoluGreen-mobile/releases
+- Kebijakan privasi: [PRIVACY.md](PRIVACY.md) (juga tersedia di aplikasi: Profil → Kebijakan privasi)
 
 ## 🎭 Peran Pengguna
 
@@ -29,7 +31,7 @@ Relawan dapat mencari dan mendaftar kegiatan seperti aksi bersih lingkungan, urb
 | --- | --- | --- |
 | 🤝 Relawan | Jelajah & peta kegiatan, arsip, daftar/ubah/batalkan pendaftaran, riwayat & refleksi | Bottom navigation (Jelajah · Pendaftaran · Riwayat · Profil) |
 | 🙋 Penyelenggara | Ajukan/ubah kegiatan, tinjau pendaftar, tandai kehadiran, catat dampak | Bottom navigation (Ringkasan · Kegiatan · Profil) |
-| ⚙️ Admin | Verifikasi organisasi, moderasi kegiatan, kelola kategori, tangani laporan | Navigation drawer |
+| ⚙️ Admin | Verifikasi organisasi, moderasi kegiatan, kelola kategori, tangani laporan | Bottom navigation (Ringkasan · Organisasi · Moderasi · Laporan · Profil) |
 
 Tamu (belum masuk) dapat melihat daftar, peta, dan detail kegiatan.
 
@@ -58,7 +60,7 @@ Kode bersama: `lib/core` (klien HTTP, model, state sesi) dan `lib/widgets` (daft
 | --- | --- |
 | `admin_models.dart` | Model `AdminSummary`, `Organization`, `ModerationItem`, `UserReport` + aturan validasi yang sama dengan server |
 | `admin_service.dart` | `AdminService`: satu metode per endpoint `admin/…` (10 endpoint) |
-| `admin_shell.dart` | Navigation drawer dengan badge jumlah antrean |
+| `admin_shell.dart` | Navigasi bawah dengan badge jumlah antrean |
 | `admin_summary_page.dart` | Dashboard: kartu ringkasan, diagram status, daftar "perlu tindakan" |
 | `organizations_page.dart` | Verifikasi organisasi: filter status (`?status=`), cari, detail, setujui/tolak |
 | `activity_moderation_page.dart` | Moderasi kegiatan dua sumber (`organizer`/`moderation`) + catatan moderator |
@@ -68,6 +70,23 @@ Kode bersama: `lib/core` (klien HTTP, model, state sesi) dan `lib/widgets` (daft
 
 Tes: `test/admin/` (model, service dengan backend tiruan, widget). Tes live ke server lokal:
 `flutter test test/admin/admin_live_api_test.dart --dart-define=API_BASE=http://127.0.0.1:8000 --dart-define=ADMIN_TOKEN=<token staff>`
+
+## ✨ Pengalaman aplikasi
+
+- **Layar pembuka**: setiap aplikasi dibuka, logo dan slogan VoluGreen tampil di atas foto pepohonan selama sesi dipulihkan, lalu masuk ke layar sesuai peran.
+- **Identitas visual sama dengan situs web**: hijau hutan, aksen kuning matahari, font Plus Jakarta Sans, dan foto pepohonan. Kerangka bergaya iOS: judul besar, kartu putih berkelompok, ikon kaca, dan tab bar kaca mengambang di bawah untuk semua peran.
+- **Fitur perangkat (hardware)**:
+  - GPS: tombol **Terdekat** di Jelajah meminta izin lokasi, mengurutkan kegiatan dari yang paling dekat, menampilkan jaraknya, dan menandai posisimu di peta. Jarak dihitung di perangkat dan lokasi tidak dikirim ke server.
+  - Getaran (haptic): umpan balik saat berpindah tab, saat lokasi ditemukan, dan saat aksi berhasil disimpan.
+- **Masuk dengan Google** (Android): memakai endpoint `POST auth/google/` di Django. Email yang sudah terdaftar masuk ke akunnya; email baru dibuat sebagai relawan.
+
+## 🔒 Privasi dan keamanan
+
+- Aplikasi tidak memakai iklan, analitik, atau pelacak pihak ketiga. Rincian lengkap ada di [PRIVACY.md](PRIVACY.md) dan di halaman **Kebijakan privasi** di aplikasi.
+- Semua koneksi wajib HTTPS (`usesCleartextTraffic="false"`), dan cadangan otomatis Android dimatikan (`allowBackup="false"`) agar token sesi tidak tersalin ke cloud.
+- Token sesi dihapus dari perangkat saat keluar, dan akun Google juga dilepas.
+- Izin lokasi hanya diminta saat tombol **Terdekat** ditekan.
+- Kunci penandatangan APK tidak disimpan di repositori. CI membacanya dari secret.
 
 ## 🔌 Integrasi dengan Django
 
@@ -83,3 +102,33 @@ Tes: `test/admin/` (model, service dengan backend tiruan, widget). Tes live ke s
 4. Jalankan `flutter analyze` dan `flutter test` untuk memeriksa aplikasi.
 
 Untuk uji lokal di browser, jalankan `flutter run -d chrome`. Server pengembangan Flutter meneruskan permintaan `/api/v1/` ke PWS melalui konfigurasi `web_dev_config.yaml`.
+
+## 📦 Rilis APK
+
+APK dibangun otomatis, jadi laptop tidak perlu memasang Android SDK.
+
+**GitHub Release** (`.github/workflows/release.yml`)
+- Setiap push ke `main` menjalankan analisis, tes, dan build APK. Hasilnya bisa diunduh dari tab **Actions**.
+- Setiap tag `v*` (misalnya `git tag v1.0.1 && git push origin v1.0.1`) juga memasang `VoluGreen.apk` di halaman **Releases**.
+
+**Bitrise** (`bitrise.yml`)
+1. Masuk ke https://app.bitrise.io dengan akun GitHub, lalu pilih **Add new app**.
+2. Pilih repositori `Kelompok-3-Kelas-D/VoluGreen-mobile` dan branch `main`. Bitrise otomatis memakai `bitrise.yml` dari repositori.
+3. Jalankan workflow `release-apk` dengan **Start build**. Setelah selesai, `VoluGreen.apk` ada di tab **Artifacts**. Aktifkan **Public install page** lalu salin tautannya ke bagian Tautan di atas.
+
+**Kunci rilis (opsional, disarankan)**
+Agar APK dari GitHub dan Bitrise memakai tanda tangan yang sama (wajib untuk masuk dengan Google), simpan keystore rilis sebagai:
+- GitHub, di **Settings → Secrets and variables → Actions**: `ANDROID_KEYSTORE_BASE64` (isi file `.jks` dalam base64), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`.
+- Bitrise, di **App settings → Code signing → Android keystore**: unggah file `.jks` beserta password dan alias.
+
+Tanpa kunci rilis, APK ditandatangani kunci debug. APK tetap bisa dipasang, tetapi tanda tangannya berubah tiap build.
+
+## 🔑 Mengaktifkan masuk dengan Google
+
+1. Di https://console.cloud.google.com, buat project lalu buka **APIs & Services → Credentials**.
+2. Buat **OAuth client ID** tipe **Web application**. Salin client ID-nya.
+3. Buat **OAuth client ID** tipe **Android** dengan package `com.kelompok3d.volugreen` dan SHA-1 dari keystore rilis.
+4. Server Django: set env `GOOGLE_CLIENT_IDS=<client ID web>` di PWS.
+5. Build aplikasi: GitHub **Settings → Variables → Actions** `GOOGLE_SERVER_CLIENT_ID=<client ID web>`, atau env yang sama di Bitrise, atau `flutter run --dart-define=GOOGLE_SERVER_CLIENT_ID=<client ID web>`.
+
+Tombol **Lanjutkan dengan Google** hanya tampil bila build membawa client ID.

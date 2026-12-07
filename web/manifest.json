@@ -1,11 +1,11 @@
 {
-    "name": "volugreen_mobile",
-    "short_name": "volugreen_mobile",
+    "name": "VoluGreen",
+    "short_name": "VoluGreen",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#0F3D2C",
+    "theme_color": "#0F3D2C",
+    "description": "Temukan dan ikuti kegiatan relawan lingkungan di kotamu.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

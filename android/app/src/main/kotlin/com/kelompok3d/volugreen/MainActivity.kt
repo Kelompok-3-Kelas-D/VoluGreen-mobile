@@ -1,4 +1,4 @@
-package com.example.volugreen_mobile
+package com.kelompok3d.volugreen
 
 import io.flutter.embedding.android.FlutterActivity
 
