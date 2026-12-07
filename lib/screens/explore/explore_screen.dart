@@ -154,7 +154,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
             if (snap.hasError) return ErrorState(message: '${snap.error}', onRetry: _refresh);
             final items = snap.data!;
             if (items.isEmpty) {
-              return const Center(child: Text('Tidak ada kegiatan yang cocok dengan filter.'));
+              return const Center(child: Text('Tidak ada kegiatan yang cocok dengan filter'));
             }
             return _map ? _MapView(items: items, guest: widget.guest) : _ListView(items: items, guest: widget.guest, onChanged: _refresh);
           },
@@ -198,31 +198,31 @@ class ActivityCard extends StatelessWidget {
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: InkWell(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(12),
         onTap: () async {
           await Navigator.push(
               context, MaterialPageRoute(builder: (_) => ActivityDetailScreen(id: a.id, guest: guest)));
           onReturn?.call();
         },
         child: Padding(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(16),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
               Expanded(child: Text(a.nama, style: Theme.of(context).textTheme.titleMedium)),
               ?trailing,
             ]),
             const SizedBox(height: 4),
-            Text(a.penyelenggara, style: TextStyle(color: Theme.of(context).hintColor)),
+            Text(a.penyelenggara, style: const TextStyle(color: kInkSecondary)),
             const SizedBox(height: 8),
             Row(children: [
-              const Icon(Icons.event, size: 16),
-              const SizedBox(width: 6),
+              const Icon(Icons.event_outlined, size: 16, color: kInkMuted),
+              const SizedBox(width: 8),
               Expanded(child: Text(formatDate(a.tanggalMulai))),
             ]),
-            const SizedBox(height: 2),
+            const SizedBox(height: 4),
             Row(children: [
-              const Icon(Icons.place, size: 16),
-              const SizedBox(width: 6),
+              const Icon(Icons.place_outlined, size: 16, color: kInkMuted),
+              const SizedBox(width: 8),
               Expanded(child: Text([a.namaLokasi, a.kota].where((e) => e.isNotEmpty).join(', '))),
             ]),
             const SizedBox(height: 8),
@@ -248,7 +248,7 @@ class _MapView extends StatelessWidget {
   Widget build(BuildContext context) {
     final pins = items.where((a) => a.hasCoordinates).toList();
     if (pins.isEmpty) {
-      return const Center(child: Text('Belum ada kegiatan dengan koordinat peta.'));
+      return const Center(child: Text('Belum ada kegiatan dengan koordinat peta'));
     }
     final points = [for (final a in pins) LatLng(a.latitude!, a.longitude!)];
     return FlutterMap(

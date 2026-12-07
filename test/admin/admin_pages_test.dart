@@ -49,10 +49,11 @@ void main() {
   testWidgets('dashboard menampilkan ringkasan, statistik, dan antrean', (tester) async {
     await pump(tester, const AdminShell(), wrapScaffold: false);
     expect(find.text('Ringkasan'), findsWidgets);
-    expect(find.text('4 hal menunggu tindakanmu'), findsOneWidget);
+    expect(find.text('Menunggu keputusanmu'), findsOneWidget);
+    expect(find.text('4'), findsWidgets);
     expect(find.text('Organisasi menunggu'), findsOneWidget);
-    expect(find.text('Statistik data'), findsOneWidget);
-    expect(find.text('Organisasi (2)'), findsOneWidget);
+    expect(find.text('Status data'), findsOneWidget);
+    expect(find.text('2 total'), findsWidgets);
     await tester.scrollUntilVisible(find.text('Komunitas Hijau'), 200, scrollable: find.byType(Scrollable).first);
     expect(find.text('Komunitas Hijau'), findsOneWidget);
     // Pintasan "Lihat semua" membuka halaman verifikasi.
@@ -66,10 +67,10 @@ void main() {
     await pump(tester, const AdminShell(), wrapScaffold: false);
     await tester.tap(find.byTooltip('Menu admin'));
     await tester.pumpAndSettle();
-    expect(find.text('VoluGreen Admin'), findsOneWidget);
+    expect(find.text('VoluGreen'), findsOneWidget);
     expect(find.text('Moderasi'), findsOneWidget);
     expect(find.text('2'), findsWidgets); // badge kegiatan menunggu
-    await tester.tap(find.text('Kategori'));
+    await tester.tap(find.descendant(of: find.byType(NavigationDrawer), matching: find.text('Kategori')));
     await tester.pumpAndSettle();
     expect(find.text('Kategori kegiatan'), findsOneWidget);
     await tester.pumpAndSettle();
@@ -87,7 +88,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(lastBody(), {'decision': 'approve'});
     expect(find.text('Komunitas Hijau terverifikasi.'), findsOneWidget);
-    expect(find.text('Tidak ada organisasi pada status ini.'), findsOneWidget);
+    expect(find.text('Tidak ada organisasi pada status ini'), findsOneWidget);
   });
 
   testWidgets('filter & pencarian organisasi', (tester) async {
@@ -102,7 +103,7 @@ void main() {
     expect(find.text('Komunitas Hijau'), findsNothing);
     await tester.enterText(find.byType(TextField), 'zzz');
     await tester.pumpAndSettle();
-    expect(find.text('Tidak ada hasil untuk "zzz".'), findsOneWidget);
+    expect(find.text('Tidak ada hasil untuk "zzz"'), findsOneWidget);
   });
 
   testWidgets('detail organisasi di bottom sheet', (tester) async {

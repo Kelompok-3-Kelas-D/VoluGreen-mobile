@@ -28,7 +28,7 @@ class OrganizationsPage extends StatelessWidget {
       },
       noun: 'organisasi',
       searchHint: 'Cari nama, kota, atau email',
-      emptyText: 'Tidak ada organisasi pada status ini.',
+      emptyText: 'Tidak ada organisasi pada status ini',
       matches: (o, q) => [o.name, o.city, o.contactEmail, o.type].any((s) => s.toLowerCase().contains(q)),
       itemBuilder: (context, o, reload) => _OrganizationCard(
         org: o,
@@ -100,22 +100,23 @@ class _OrganizationCard extends StatelessWidget {
   Widget build(BuildContext context) => Card(
         margin: const EdgeInsets.only(bottom: 12),
         child: InkWell(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(12),
           onTap: () => _openDetail(context),
           child: Padding(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(16),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 CircleAvatar(
-                  backgroundColor: kGreen.withValues(alpha: .12),
+                  radius: 18,
+                  backgroundColor: kRaised,
                   child: Text(org.name.isEmpty ? '?' : org.name[0].toUpperCase(),
-                      style: const TextStyle(color: kGreen, fontWeight: FontWeight.bold)),
+                      style: const TextStyle(color: kInkSecondary, fontWeight: FontWeight.w500)),
                 ),
                 const SizedBox(width: 12),
                 Expanded(child: Text(org.name, style: Theme.of(context).textTheme.titleMedium)),
                 StatusChip(org.status, org.statusLabel),
               ]),
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
               InfoLine(Icons.apartment, [org.type, org.city].where((e) => e.isNotEmpty).join(' · ')),
               InfoLine(Icons.mail_outline, org.contactEmail),
               InfoLine(Icons.schedule, 'Diajukan ${formatAdminDate(org.submittedAt)}'),

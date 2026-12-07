@@ -90,28 +90,30 @@ class _OrganizerSummaryScreenState extends State<OrganizerSummaryScreen> {
           child: ListView(padding: const EdgeInsets.all(16), children: [
             if (status != 'verified')
               Card(
-                color: Colors.orange.shade50,
+                margin: const EdgeInsets.only(bottom: 12),
                 child: ListTile(
-                  leading: const Icon(Icons.hourglass_top, color: Colors.orange),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                  leading: StatusDot(status == 'rejected' ? 'rejected' : 'pending'),
+                  minLeadingWidth: 8,
                   title: Text(status == 'rejected'
                       ? 'Verifikasi organisasi ditolak'
                       : 'Organisasi menunggu verifikasi admin'),
-                  subtitle: const Text('Kegiatan baru dapat terbit setelah organisasi terverifikasi.'),
+                  subtitle: const Text('Kegiatan baru dapat terbit setelah organisasi terverifikasi'),
                 ),
               ),
             GridView.count(
               crossAxisCount: 2,
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              childAspectRatio: 1.5,
-              mainAxisSpacing: 4,
-              crossAxisSpacing: 4,
+              childAspectRatio: 1.6,
+              mainAxisSpacing: 12,
+              crossAxisSpacing: 12,
               children: [
-                StatTile('Total kegiatan', s['total_kegiatan'], Icons.event),
-                StatTile('Menunggu tinjauan', s['draft'], Icons.hourglass_empty),
-                StatTile('Terbit', s['terbit'], Icons.public),
-                StatTile('Pendaftar menunggu', s['pendaftar_menunggu'], Icons.person_add_alt),
-                StatTile('Perlu laporan dampak', s['perlu_laporan_dampak'], Icons.eco),
+                StatTile('Total kegiatan', s['total_kegiatan']),
+                StatTile('Menunggu tinjauan', s['draft']),
+                StatTile('Terbit', s['terbit']),
+                StatTile('Pendaftar menunggu', s['pendaftar_menunggu']),
+                StatTile('Perlu laporan dampak', s['perlu_laporan_dampak']),
               ],
             ),
           ]),

@@ -89,17 +89,17 @@ class _RegistrationCard extends StatelessWidget {
     return Card(
       margin: const EdgeInsets.only(top: 12),
       child: Padding(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(16),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
             Expanded(child: Text(reg.kegiatanNama, style: Theme.of(context).textTheme.titleMedium)),
             StatusChip(reg.status, reg.statusLabel),
           ]),
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           Text(formatDate(reg.tanggalMulai)),
           Text(reg.lokasi),
           if (reg.pesanPenyelenggara.isNotEmpty) ...[
-            const SizedBox(height: 6),
+            const SizedBox(height: 8),
             Text('Pesan penyelenggara: ${reg.pesanPenyelenggara}',
                 style: const TextStyle(fontStyle: FontStyle.italic)),
           ],

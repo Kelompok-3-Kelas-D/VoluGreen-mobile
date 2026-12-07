@@ -63,15 +63,15 @@ class _CategoriesPageState extends State<CategoriesPage> {
           filters: const {null: 'Semua', 'active': 'Aktif', 'inactive': 'Nonaktif'},
           noun: 'kategori',
           searchHint: 'Cari kategori',
-          emptyText: 'Belum ada kategori. Tekan + untuk menambah.',
+          emptyText: 'Belum ada kategori. Tekan + untuk menambah',
           bottomPadding: 88,
           matches: (c, q) => c.name.toLowerCase().contains(q) || c.description.toLowerCase().contains(q),
           itemBuilder: (context, c, reload) => Card(
             margin: const EdgeInsets.only(bottom: 8),
             child: ListTile(
               contentPadding: const EdgeInsets.only(left: 16, right: 4),
-              leading: Icon(c.isActive ? Icons.check_circle : Icons.pause_circle_outline,
-                  color: c.isActive ? kGreen : Colors.grey),
+              leading: StatusDot(c.isActive ? 'approved' : 'inactive'),
+              minLeadingWidth: 8,
               title: Text(c.name),
               subtitle: Text(c.description.isEmpty ? (c.isActive ? 'Aktif' : 'Nonaktif') : c.description,
                   maxLines: 2, overflow: TextOverflow.ellipsis),

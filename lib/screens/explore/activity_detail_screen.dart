@@ -109,7 +109,7 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
               SizedBox(
                 height: 220,
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(12),
                   child: FlutterMap(
                     options: MapOptions(
                         initialCenter: LatLng(a.latitude!, a.longitude!), initialZoom: 15),

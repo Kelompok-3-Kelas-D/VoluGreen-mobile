@@ -16,7 +16,7 @@ class AdminListView<T> extends StatefulWidget {
     this.filters = const {},
     this.initialFilter,
     this.searchHint = 'Cari…',
-    this.emptyText = 'Belum ada data.',
+    this.emptyText = 'Belum ada data',
     this.noun = 'data',
     this.bottomPadding = 16,
   });
@@ -127,10 +127,10 @@ class AdminListViewState<T> extends State<AdminListView<T>> {
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8),
                     child: Text('${items.length} ${widget.noun}',
-                        style: Theme.of(context).textTheme.labelMedium),
+                        style: const TextStyle(color: kInkMuted, fontSize: 12, fontFeatures: kTabular)),
                   ),
                   if (items.isEmpty)
-                    EmptyState(text: _query.isEmpty ? widget.emptyText : 'Tidak ada hasil untuk "$_query".'),
+                    EmptyState(text: _query.isEmpty ? widget.emptyText : 'Tidak ada hasil untuk "$_query"'),
                   for (final item in items) widget.itemBuilder(context, item, reload),
                 ],
               ),
@@ -151,7 +151,7 @@ class EmptyState extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 48),
         child: Column(children: [
-          Icon(icon, size: 48, color: Theme.of(context).hintColor),
+          Icon(icon, size: 32, color: kInkMuted),
           const SizedBox(height: 8),
           Text(text, textAlign: TextAlign.center, style: TextStyle(color: Theme.of(context).hintColor)),
         ]),
@@ -171,7 +171,7 @@ class InfoLine extends StatelessWidget {
       padding: const EdgeInsets.only(top: 4),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Icon(icon, size: 16, color: Theme.of(context).hintColor),
-        const SizedBox(width: 6),
+        const SizedBox(width: 8),
         Expanded(child: Text(text, style: Theme.of(context).textTheme.bodyMedium)),
       ]),
     );

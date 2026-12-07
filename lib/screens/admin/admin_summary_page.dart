@@ -82,69 +82,66 @@ class _AdminSummaryPageState extends State<AdminSummaryPage> {
           final openReports = d.reports.where((r) => r.isOpen).take(3).toList();
           final text = Theme.of(context).textTheme;
 
-          Widget tile(String label, int value, IconData icon, int page) => InkWell(
-                borderRadius: BorderRadius.circular(14),
-                onTap: () => widget.onOpen(page),
-                child: StatTile(label, value, icon),
+          Widget tile(String label, int value, int page) => Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(12),
+                  onTap: () => widget.onOpen(page),
+                  child: StatTile(label, value),
+                ),
+              );
+
+          Widget section(String title) => Padding(
+                padding: const EdgeInsets.only(top: 28, bottom: 12),
+                child: Text(title, style: text.titleMedium?.copyWith(fontWeight: FontWeight.w500)),
               );
 
           return RefreshIndicator(
             onRefresh: _reload,
-            child: ListView(padding: const EdgeInsets.all(16), children: [
-              Card(
-                color: s.totalTindakan == 0 ? kGreen.withValues(alpha: .08) : Colors.orange.withValues(alpha: .1),
-                child: ListTile(
-                  leading: Icon(s.totalTindakan == 0 ? Icons.task_alt : Icons.pending_actions,
-                      color: s.totalTindakan == 0 ? kGreen : Colors.orange),
-                  title: Text(s.totalTindakan == 0
-                      ? 'Semua beres! Tidak ada yang perlu ditindak.'
-                      : '${s.totalTindakan} hal menunggu tindakanmu'),
-                  subtitle: const Text('Tarik ke bawah untuk memperbarui data.'),
-                ),
-              ),
-              const SizedBox(height: 8),
+            child: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 32), children: [
+              _AttentionCard(summary: s),
+              const SizedBox(height: 12),
               GridView.count(
                 crossAxisCount: 2,
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
-                childAspectRatio: 1.45,
-                mainAxisSpacing: 4,
-                crossAxisSpacing: 4,
+                childAspectRatio: 1.6,
+                mainAxisSpacing: 12,
+                crossAxisSpacing: 12,
                 children: [
-                  tile('Organisasi menunggu', s.organisasiMenunggu, Icons.verified_user, AdminPage.organizations),
-                  tile('Kegiatan menunggu', s.kegiatanMenunggu, Icons.fact_check, AdminPage.activities),
-                  tile('Kategori aktif', s.kategoriAktif, Icons.category, AdminPage.categories),
-                  tile('Laporan terbuka', s.laporanTerbuka, Icons.flag, AdminPage.reports),
+                  tile('Organisasi menunggu', s.organisasiMenunggu, AdminPage.organizations),
+                  tile('Kegiatan menunggu', s.kegiatanMenunggu, AdminPage.activities),
+                  tile('Kategori aktif', s.kategoriAktif, AdminPage.categories),
+                  tile('Laporan terbuka', s.laporanTerbuka, AdminPage.reports),
                 ],
               ),
-              const SizedBox(height: 20),
-              Text('Statistik data', style: text.titleMedium),
-              const SizedBox(height: 8),
+              section('Status data'),
               Card(
+                margin: EdgeInsets.zero,
                 child: Padding(
-                  padding: const EdgeInsets.all(14),
+                  padding: const EdgeInsets.all(16),
                   child: Column(children: [
                     StatusBreakdown(
-                      title: 'Organisasi (${d.organizations.length})',
+                      title: 'Organisasi',
                       counts: AdminDashboardData.countBy(d.organizations, (o) => o.status, OrgStatus.labels.keys),
                       labels: OrgStatus.labels,
                     ),
-                    const Divider(height: 24),
+                    const Divider(height: 32),
                     StatusBreakdown(
-                      title: 'Kegiatan (${d.activities.length})',
+                      title: 'Kegiatan',
                       counts:
                           AdminDashboardData.countBy(d.activities, (a) => a.status, ModerationStatus.labels.keys),
                       labels: ModerationStatus.labels,
                     ),
-                    const Divider(height: 24),
+                    const Divider(height: 32),
                     StatusBreakdown(
-                      title: 'Laporan (${d.reports.length})',
+                      title: 'Laporan',
                       counts: AdminDashboardData.countBy(d.reports, (r) => r.status, ReportStatus.labels.keys),
                       labels: ReportStatus.labels,
                     ),
-                    const Divider(height: 24),
+                    const Divider(height: 32),
                     StatusBreakdown(
-                      title: 'Kategori (${d.categories.length})',
+                      title: 'Kategori',
                       counts: {
                         'approved': d.categories.where((c) => c.isActive).length,
                         'inactive': d.categories.where((c) => !c.isActive).length,
@@ -154,26 +151,24 @@ class _AdminSummaryPageState extends State<AdminSummaryPage> {
                   ]),
                 ),
               ),
-              const SizedBox(height: 20),
-              Text('Perlu tindakan', style: text.titleMedium),
+              section('Perlu tindakan'),
               _QueueSection(
                 title: 'Verifikasi organisasi',
-                icon: Icons.verified_user_outlined,
-                empty: 'Tidak ada organisasi yang menunggu.',
+                empty: 'Tidak ada organisasi yang menunggu',
                 rows: [for (final o in pendingOrgs) (o.name, [o.type, o.city].where((e) => e.isNotEmpty).join(' · '))],
                 onAll: () => widget.onOpen(AdminPage.organizations),
               ),
+              const SizedBox(height: 12),
               _QueueSection(
                 title: 'Moderasi kegiatan',
-                icon: Icons.fact_check_outlined,
-                empty: 'Tidak ada kegiatan yang menunggu.',
+                empty: 'Tidak ada kegiatan yang menunggu',
                 rows: [for (final a in pendingActs) (a.title, '${a.organizerName} · ${formatAdminDate(a.eventDate)}')],
                 onAll: () => widget.onOpen(AdminPage.activities),
               ),
+              const SizedBox(height: 12),
               _QueueSection(
                 title: 'Laporan pengguna',
-                icon: Icons.flag_outlined,
-                empty: 'Tidak ada laporan terbuka.',
+                empty: 'Tidak ada laporan terbuka',
                 rows: [for (final r in openReports) (r.subject, '${r.reporter} · ${r.statusLabel}')],
                 onAll: () => widget.onOpen(AdminPage.reports),
               ),
@@ -183,47 +178,88 @@ class _AdminSummaryPageState extends State<AdminSummaryPage> {
       );
 }
 
-/// Diagram batang bertumpuk sederhana + legenda jumlah per status.
+/// Angka utama halaman: berapa hal yang menunggu keputusan admin.
+class _AttentionCard extends StatelessWidget {
+  const _AttentionCard({required this.summary});
+  final AdminSummary summary;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = summary;
+    final total = s.totalTindakan;
+    final parts = [
+      if (s.organisasiMenunggu > 0) '${s.organisasiMenunggu} organisasi',
+      if (s.kegiatanMenunggu > 0) '${s.kegiatanMenunggu} kegiatan',
+      if (s.laporanTerbuka > 0) '${s.laporanTerbuka} laporan',
+    ];
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            StatusDot(total == 0 ? 'resolved' : 'pending'),
+            const SizedBox(width: 8),
+            Text(total == 0 ? 'Antrean kosong' : 'Menunggu keputusanmu',
+                style: const TextStyle(color: kInkSecondary, fontSize: 13, fontWeight: FontWeight.w500)),
+          ]),
+          const SizedBox(height: 12),
+          Text('$total',
+              style: Theme.of(context).textTheme.displaySmall?.copyWith(
+                  color: kInk, fontWeight: FontWeight.w500, fontFeatures: kTabular, height: 1)),
+          const SizedBox(height: 8),
+          Text(
+            total == 0 ? 'Semua organisasi, kegiatan, dan laporan sudah ditinjau' : parts.join(' · '),
+            style: const TextStyle(color: kInkSecondary, fontSize: 14, fontFeatures: kTabular),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
+/// Batang bertumpuk per status + legenda jumlah. Hijau untuk yang selesai,
+/// amber untuk yang menunggu, sisanya netral.
 class StatusBreakdown extends StatelessWidget {
   const StatusBreakdown({super.key, required this.title, required this.counts, required this.labels});
   final String title;
   final Map<String, int> counts;
   final Map<String, String> labels;
 
-  static Color colorOf(String status) => switch (status) {
-        'verified' || 'approved' || 'resolved' => Colors.green,
-        'rejected' => Colors.red,
-        'pending' || 'open' => Colors.orange,
-        'reviewing' => Colors.blue,
-        _ => Colors.blueGrey,
-      };
-
   @override
   Widget build(BuildContext context) {
     final total = counts.values.fold<int>(0, (a, b) => a + b);
+    final filled = [for (final e in counts.entries) if (e.value > 0) e];
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(title, style: Theme.of(context).textTheme.labelLarge),
-      const SizedBox(height: 8),
+      Row(children: [
+        Expanded(child: Text(title, style: const TextStyle(color: kInk, fontSize: 14, fontWeight: FontWeight.w500))),
+        Text('$total total', style: const TextStyle(color: kInkMuted, fontSize: 12, fontFeatures: kTabular)),
+      ]),
+      const SizedBox(height: 12),
       ClipRRect(
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(4),
         child: SizedBox(
-          height: 10,
+          height: 8,
           child: total == 0
-              ? ColoredBox(color: Colors.grey.shade200, child: const SizedBox.expand())
+              ? const ColoredBox(color: kRaised, child: SizedBox.expand())
               : Row(children: [
-                  for (final e in counts.entries)
-                    if (e.value > 0) Expanded(flex: e.value, child: ColoredBox(color: colorOf(e.key))),
+                  for (final (i, e) in filled.indexed) ...[
+                    if (i > 0) const SizedBox(width: 2),
+                    Expanded(flex: e.value, child: ColoredBox(color: statusColor(e.key))),
+                  ],
                 ]),
         ),
       ),
-      const SizedBox(height: 6),
-      Wrap(spacing: 12, runSpacing: 4, children: [
+      const SizedBox(height: 12),
+      Wrap(spacing: 16, runSpacing: 8, children: [
         for (final e in counts.entries)
           Row(mainAxisSize: MainAxisSize.min, children: [
-            Container(
-                width: 8, height: 8, decoration: BoxDecoration(color: colorOf(e.key), shape: BoxShape.circle)),
+            StatusDot(e.key),
+            const SizedBox(width: 8),
+            Text(labels[e.key] ?? e.key, style: const TextStyle(color: kInkSecondary, fontSize: 12)),
             const SizedBox(width: 4),
-            Text('${labels[e.key] ?? e.key}: ${e.value}', style: Theme.of(context).textTheme.bodySmall),
+            Text('${e.value}',
+                style: const TextStyle(color: kInk, fontSize: 12, fontWeight: FontWeight.w500, fontFeatures: kTabular)),
           ]),
       ]),
     ]);
@@ -233,41 +269,47 @@ class StatusBreakdown extends StatelessWidget {
 class _QueueSection extends StatelessWidget {
   const _QueueSection({
     required this.title,
-    required this.icon,
     required this.empty,
     required this.rows,
     required this.onAll,
   });
   final String title;
-  final IconData icon;
   final String empty;
   final List<(String, String)> rows;
   final VoidCallback onAll;
 
   @override
   Widget build(BuildContext context) => Card(
-        margin: const EdgeInsets.only(top: 8),
+        margin: EdgeInsets.zero,
+        clipBehavior: Clip.antiAlias,
         child: Column(children: [
-          ListTile(
-            leading: Icon(icon, color: kGreen),
-            title: Text(title),
-            trailing: TextButton(onPressed: onAll, child: const Text('Lihat semua')),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 8, 0),
+            child: Row(children: [
+              Expanded(
+                  child: Text(title, style: const TextStyle(color: kInk, fontSize: 15, fontWeight: FontWeight.w500))),
+              TextButton(onPressed: onAll, child: const Text('Lihat semua')),
+            ]),
           ),
           if (rows.isEmpty)
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
               child: Align(
                 alignment: Alignment.centerLeft,
-                child: Text(empty, style: TextStyle(color: Theme.of(context).hintColor)),
+                child: Text(empty, style: const TextStyle(color: kInkMuted)),
               ),
             ),
           for (final r in rows)
             ListTile(
               dense: true,
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16),
               title: Text(r.$1, maxLines: 1, overflow: TextOverflow.ellipsis),
-              subtitle: Text(r.$2, maxLines: 1, overflow: TextOverflow.ellipsis),
+              subtitle: Text(r.$2,
+                  maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: kInkMuted)),
+              trailing: const Icon(Icons.chevron_right, size: 18, color: kInkMuted),
               onTap: onAll,
             ),
+          if (rows.isNotEmpty) const SizedBox(height: 8),
         ]),
       );
 }

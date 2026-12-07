@@ -52,22 +52,25 @@ class _HistoryScreenState extends State<HistoryScreen> {
     return AsyncListView<Registration>(
       key: _key,
       load: _load,
-      emptyText: 'Belum ada kegiatan yang selesai kamu ikuti.',
+      emptyText: 'Belum ada kegiatan yang selesai kamu ikuti',
       header: Row(children: [
-        Expanded(child: StatTile('Kegiatan diikuti', _total, Icons.eco)),
-        Expanded(child: StatTile('Jam kontribusi', _hours, Icons.schedule)),
+        Expanded(child: StatTile('Kegiatan diikuti', _total)),
+        const SizedBox(width: 12),
+        Expanded(child: StatTile('Jam kontribusi', _hours)),
       ]),
       itemBuilder: (context, r, reload) => Card(
         margin: const EdgeInsets.only(top: 12),
         child: Padding(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(16),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(r.kegiatanNama, style: Theme.of(context).textTheme.titleMedium),
-            Text('${formatDate(r.tanggalMulai)} · ${r.jamKontribusi} jam'),
+            const SizedBox(height: 4),
+            Text('${formatDate(r.tanggalMulai)} · ${r.jamKontribusi} jam',
+                style: const TextStyle(color: kInkMuted, fontFeatures: kTabular)),
             if (r.catatanDampak.isNotEmpty) Text('Dampak: ${r.catatanDampak}'),
-            const SizedBox(height: 6),
+            const SizedBox(height: 8),
             if (r.refleksi.isNotEmpty)
-              Text('Refleksimu: ${r.refleksi}', style: const TextStyle(fontStyle: FontStyle.italic))
+              Text('Refleksimu: ${r.refleksi}', style: const TextStyle(color: kInkSecondary))
             else
               TextButton.icon(
                   onPressed: () => _reflect(r, reload),

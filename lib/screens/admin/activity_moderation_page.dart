@@ -28,7 +28,7 @@ class ActivityModerationPage extends StatelessWidget {
       },
       noun: 'kegiatan',
       searchHint: 'Cari judul, penyelenggara, lokasi',
-      emptyText: 'Tidak ada kegiatan pada status ini.',
+      emptyText: 'Tidak ada kegiatan pada status ini',
       matches: (a, q) => [a.title, a.organizerName, a.location, a.category ?? '']
           .any((s) => s.toLowerCase().contains(q)),
       itemBuilder: (context, a, reload) => _ModerationCard(
@@ -99,10 +99,10 @@ class _ModerationCard extends StatelessWidget {
   Widget build(BuildContext context) => Card(
         margin: const EdgeInsets.only(bottom: 12),
         child: InkWell(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(12),
           onTap: () => _openDetail(context),
           child: Padding(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(16),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Expanded(child: Text(item.title, style: Theme.of(context).textTheme.titleMedium)),
@@ -110,7 +110,7 @@ class _ModerationCard extends StatelessWidget {
                 StatusChip(item.status, item.statusLabel),
               ]),
               const SizedBox(height: 4),
-              Text(item.sourceLabel, style: Theme.of(context).textTheme.labelSmall?.copyWith(color: kGreen)),
+              Text(item.sourceLabel, style: Theme.of(context).textTheme.labelSmall?.copyWith(color: kInkMuted)),
               InfoLine(Icons.groups_outlined, item.organizerName),
               InfoLine(Icons.category_outlined, item.category ?? 'Tanpa kategori'),
               InfoLine(Icons.event, formatAdminDate(item.eventDate)),

@@ -22,15 +22,15 @@ class ProfileScreen extends StatelessWidget {
       Center(
         child: CircleAvatar(
           radius: 36,
-          backgroundColor: kGreen,
+          backgroundColor: kRaised,
           child: Text(u.name.isEmpty ? '?' : u.name[0].toUpperCase(),
-              style: const TextStyle(fontSize: 28, color: Colors.white)),
+              style: const TextStyle(fontSize: 28, color: kInkSecondary, fontWeight: FontWeight.w500)),
         ),
       ),
       const SizedBox(height: 12),
       Center(child: Text(u.name, style: Theme.of(context).textTheme.titleLarge)),
-      Center(child: Text(u.username)),
-      const SizedBox(height: 6),
+      Center(child: Text(u.username, style: const TextStyle(color: kInkMuted))),
+      const SizedBox(height: 8),
       Center(child: Wrap(spacing: 8, children: [
         Chip(label: Text(roleLabel)),
         if (u.isOrganizer && u.organizationStatus != null)

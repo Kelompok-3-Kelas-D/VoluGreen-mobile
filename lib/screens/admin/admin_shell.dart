@@ -89,12 +89,15 @@ class _AdminShellState extends State<AdminShell> {
         },
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(28, 20, 16, 12),
+            padding: const EdgeInsets.fromLTRB(28, 24, 16, 16),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Icon(Icons.eco, color: kGreen, size: 36),
-              const SizedBox(height: 8),
-              Text('VoluGreen Admin', style: Theme.of(context).textTheme.titleLarge),
-              Text(user.username),
+              const Row(children: [
+                Icon(Icons.eco, color: kGreen, size: 20),
+                SizedBox(width: 8),
+                Text('VoluGreen', style: TextStyle(color: kInk, fontSize: 18, fontWeight: FontWeight.w500)),
+              ]),
+              const SizedBox(height: 4),
+              Text('Admin · ${user.username}', style: const TextStyle(color: kInkMuted, fontSize: 13)),
             ]),
           ),
           for (final (i, it) in _items.indexed) ...[

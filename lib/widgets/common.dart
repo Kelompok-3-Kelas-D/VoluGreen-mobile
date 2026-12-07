@@ -2,7 +2,67 @@ import 'package:flutter/material.dart';
 
 import '../core/api_client.dart';
 
+/// Aksen merek, satu-satunya warna di kerangka aplikasi.
 const kGreen = Color(0xFF2E7D4F);
+
+/// Ramp netral dengan sedikit rona lumut. Permukaan, garis, dan teks diambil
+/// dari sini agar warna tersisa untuk status dan aksi utama.
+const kPage = Color(0xFFF6F7F5);
+const kCard = Color(0xFFFFFFFF);
+const kRaised = Color(0xFFEEF0ED);
+const kInk = Color(0xFF18201B);
+const kInkSecondary = Color(0xFF4F5952);
+const kInkMuted = Color(0xFF6B756E);
+const kHairline = Color(0x1418201B); // kInk pada 8%
+
+/// Warna status yang diredam: hijau untuk selesai, amber untuk menunggu,
+/// bata untuk ditolak, sisanya netral.
+const kAmber = Color(0xFFB7791F);
+const kBrick = Color(0xFFB5452F);
+const kNeutralStatus = Color(0xFF9AA39C);
+
+/// Figur angka sejajar untuk statistik dan hitungan.
+const kTabular = [FontFeature.tabularFigures()];
+
+enum StatusTone { done, waiting, rejected, neutral }
+
+StatusTone statusTone(String status) => switch (status.toLowerCase()) {
+      'accepted' || 'completed' || 'attended' || 'approved' || 'verified' || 'published' || 'resolved' =>
+        StatusTone.done,
+      'pending' || 'draft' || 'open' || 'reviewing' => StatusTone.waiting,
+      'rejected' || 'absent' || 'cancelled' => StatusTone.rejected,
+      _ => StatusTone.neutral,
+    };
+
+Color statusColor(String status) => switch (statusTone(status)) {
+      StatusTone.done => kGreen,
+      StatusTone.waiting => status == 'reviewing' ? kInkMuted : kAmber,
+      StatusTone.rejected => kBrick,
+      StatusTone.neutral => kNeutralStatus,
+    };
+
+/// Titik status: penuh untuk status yang sudah final, cincin untuk yang
+/// masih menunggu keputusan.
+class StatusDot extends StatelessWidget {
+  const StatusDot(this.status, {super.key, this.size = 8});
+  final String status;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = statusColor(status);
+    final open = statusTone(status) == StatusTone.waiting;
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: open ? null : c,
+        border: open ? Border.all(color: c, width: 1.5) : null,
+      ),
+    );
+  }
+}
 
 void showSnack(BuildContext context, String message, {bool error = false}) {
   ScaffoldMessenger.of(context)
@@ -32,7 +92,7 @@ class AsyncListView<T> extends StatefulWidget {
     super.key,
     required this.load,
     required this.itemBuilder,
-    this.emptyText = 'Belum ada data.',
+    this.emptyText = 'Belum ada data',
     this.header,
     this.padding = const EdgeInsets.all(16),
   });
@@ -105,73 +165,58 @@ class ErrorState extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const Icon(Icons.cloud_off, size: 48),
+            const Icon(Icons.cloud_off_outlined, size: 32, color: kInkMuted),
             const SizedBox(height: 12),
-            Text(message, textAlign: TextAlign.center),
-            const SizedBox(height: 12),
+            Text(message, textAlign: TextAlign.center, style: const TextStyle(color: kInkSecondary)),
+            const SizedBox(height: 16),
             FilledButton.tonal(onPressed: onRetry, child: const Text('Coba lagi')),
           ]),
         ),
       );
 }
 
-/// Chip status berwarna untuk status pendaftaran / publikasi / moderasi.
+/// Status pendaftaran / publikasi / moderasi: titik status + teks tenang.
 class StatusChip extends StatelessWidget {
   const StatusChip(this.status, this.label, {super.key});
   final String status;
   final String label;
 
-  Color _color() {
-    switch (status.toLowerCase()) {
-      case 'accepted':
-      case 'completed':
-      case 'attended':
-      case 'approved':
-      case 'verified':
-      case 'published':
-      case 'resolved':
-        return Colors.green;
-      case 'rejected':
-      case 'absent':
-      case 'cancelled':
-        return Colors.red;
-      case 'pending':
-      case 'draft':
-      case 'open':
-        return Colors.orange;
-      default:
-        return Colors.blueGrey;
-    }
-  }
-
   @override
-  Widget build(BuildContext context) {
-    final c = _color();
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-          color: c.withValues(alpha: .12), borderRadius: BorderRadius.circular(20)),
-      child: Text(label, style: TextStyle(color: c, fontSize: 12, fontWeight: FontWeight.w600)),
-    );
-  }
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          StatusDot(status),
+          const SizedBox(width: 8),
+          Text(label,
+              style: const TextStyle(color: kInkSecondary, fontSize: 12, fontWeight: FontWeight.w500, height: 1.3)),
+        ]),
+      );
 }
 
+/// Kartu angka: label, angka besar, tanpa ikon hiasan.
 class StatTile extends StatelessWidget {
-  const StatTile(this.label, this.value, this.icon, {super.key});
+  const StatTile(this.label, this.value, {super.key});
   final String label;
   final Object value;
-  final IconData icon;
 
   @override
   Widget build(BuildContext context) => Card(
+        margin: EdgeInsets.zero,
         child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Icon(icon, color: kGreen),
-            const SizedBox(height: 8),
-            Text('$value', style: Theme.of(context).textTheme.headlineSmall),
-            Text(label, style: Theme.of(context).textTheme.bodySmall),
-          ]),
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              Text('$value',
+                  style: Theme.of(context)
+                      .textTheme
+                      .headlineMedium
+                      ?.copyWith(color: kInk, fontFeatures: kTabular, height: 1.1)),
+              const SizedBox(height: 4),
+              Text(label, style: const TextStyle(color: kInkSecondary, fontSize: 13)),
+            ],
+          ),
         ),
       );
 }

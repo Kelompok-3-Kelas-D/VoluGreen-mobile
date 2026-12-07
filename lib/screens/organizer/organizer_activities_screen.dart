@@ -60,18 +60,18 @@ class _OrganizerActivityCard extends StatelessWidget {
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: Padding(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(16),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
             Expanded(child: Text(a.nama, style: Theme.of(context).textTheme.titleMedium)),
             StatusChip(a.status, _labels[a.status] ?? a.status),
           ]),
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           Text(formatDate(a.tanggalMulai)),
           Text('${a.namaLokasi}, ${a.kota}'),
           Text('Kuota ${a.kuota} · ${a.jumlahPendaftar} pendaftar'
               '${a.pendaftarMenunggu > 0 ? ' (${a.pendaftarMenunggu} menunggu)' : ''}'),
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           Wrap(spacing: 4, children: [
             if (a.status == 'draft') ...[
               TextButton.icon(

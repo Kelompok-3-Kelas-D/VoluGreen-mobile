@@ -35,7 +35,7 @@ class ReportsPage extends StatelessWidget {
       },
       noun: 'laporan',
       searchHint: 'Cari subjek, isi, atau pelapor',
-      emptyText: 'Tidak ada laporan pada status ini.',
+      emptyText: 'Tidak ada laporan pada status ini',
       matches: (r, q) => [r.subject, r.details, r.reporter].any((s) => s.toLowerCase().contains(q)),
       itemBuilder: (context, r, reload) => _ReportCard(
         report: r,
@@ -94,10 +94,10 @@ class _ReportCard extends StatelessWidget {
   Widget build(BuildContext context) => Card(
         margin: const EdgeInsets.only(bottom: 12),
         child: InkWell(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(12),
           onTap: () => _openDetail(context),
           child: Padding(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(16),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Expanded(child: Text(report.subject, style: Theme.of(context).textTheme.titleMedium)),
@@ -106,9 +106,9 @@ class _ReportCard extends StatelessWidget {
               ]),
               InfoLine(Icons.person_outline, report.reporter),
               InfoLine(Icons.schedule, formatAdminDate(report.createdAt)),
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
               Text(report.details, maxLines: 3, overflow: TextOverflow.ellipsis),
-              const SizedBox(height: 10),
+              const SizedBox(height: 12),
               SizedBox(width: double.infinity, child: _statusPicker()),
             ]),
           ),
