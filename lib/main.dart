@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kDebugMode, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -10,7 +11,12 @@ import 'screens/volunteer/volunteer_shell.dart';
 import 'widgets/common.dart';
 
 void main() {
-  final api = ApiClient();
+  const apiOverride = String.fromEnvironment('API_BASE');
+  const pwsBase = 'https://rayhan-fairuz51-volugreen.pws.cs.ui.ac.id';
+  final defaultApiBase = kIsWeb && kDebugMode ? Uri.base.origin : pwsBase;
+  final api = ApiClient(
+    baseUrl: apiOverride.isEmpty ? defaultApiBase : apiOverride,
+  );
   runApp(
     MultiProvider(
       providers: [
@@ -22,12 +28,38 @@ void main() {
   );
 }
 
-class VoluGreenApp extends StatelessWidget {
+class VoluGreenApp extends StatefulWidget {
   const VoluGreenApp({super.key});
 
   @override
+  State<VoluGreenApp> createState() => _VoluGreenAppState();
+}
+
+class _VoluGreenAppState extends State<VoluGreenApp> {
+  final _navigatorKey = GlobalKey<NavigatorState>();
+  bool _wasLoggedIn = false;
+
+  @override
   Widget build(BuildContext context) {
-    return MaterialApp(title: 'VoluGreen', debugShowCheckedModeBanner: false, theme: _theme(), home: const _Gate());
+    final loggedIn = context.select<AuthProvider, bool>(
+      (auth) => auth.loggedIn,
+    );
+    if (_wasLoggedIn && !loggedIn) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && !context.read<AuthProvider>().loggedIn) {
+          _navigatorKey.currentState?.popUntil((route) => route.isFirst);
+        }
+      });
+    }
+    _wasLoggedIn = loggedIn;
+
+    return MaterialApp(
+      navigatorKey: _navigatorKey,
+      title: 'VoluGreen',
+      debugShowCheckedModeBanner: false,
+      theme: _theme(),
+      home: const _Gate(),
+    );
   }
 }
 
@@ -62,6 +94,16 @@ ThemeData _theme() {
     hintColor: kInkMuted,
     dividerColor: kHairline,
     dividerTheme: const DividerThemeData(color: kHairline, thickness: 1, space: 1),
+    // Card bawaan disamakan dengan AppCard agar layar lama ikut seragam.
+    cardTheme: const CardThemeData(
+      color: kCard,
+      elevation: 0,
+      margin: EdgeInsets.symmetric(vertical: 4),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(16)),
+        side: BorderSide(color: kSurfaceLine),
+      ),
+    ),
     textTheme: base.textTheme
         .apply(bodyColor: kInk, displayColor: kInk)
         .copyWith(
@@ -183,6 +225,25 @@ class _Gate extends StatelessWidget {
     final auth = context.watch<AuthProvider>();
     if (!auth.ready) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+    final error = auth.restoreError;
+    if (error != null) {
+      return Scaffold(
+        body: SafeArea(
+          child: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ErrorState(message: error, onRetry: auth.restore),
+                TextButton(
+                  onPressed: auth.discardRestoredSession,
+                  child: const Text('Kembali ke layar masuk'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
     }
     final user = auth.user;
     if (user == null) return const LoginScreen();

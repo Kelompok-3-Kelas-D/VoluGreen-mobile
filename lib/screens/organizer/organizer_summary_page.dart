@@ -91,7 +91,7 @@ class _OrganizerSummaryPageState extends State<OrganizerSummaryPage> {
           Widget tile(String label, int value, IconData icon) => InkWell(
                 borderRadius: BorderRadius.circular(14),
                 onTap: () => widget.onOpen(OrganizerPage.activities),
-                child: StatTile(label, value, icon),
+                child: StatTile(label, value),
               );
 
           return RefreshIndicator(

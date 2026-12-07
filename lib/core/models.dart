@@ -9,6 +9,7 @@ class AppUser {
     required this.username,
     required this.name,
     required this.role,
+    this.email = '',
     this.phone = '',
     this.city = '',
     this.organizationType = '',
@@ -18,6 +19,7 @@ class AppUser {
 
   final int id;
   final String username;
+  final String email;
   final String name;
 
   /// `volunteer`, `organizer`, atau `admin`.
@@ -33,16 +35,17 @@ class AppUser {
   bool get isAdmin => role == 'admin';
 
   factory AppUser.fromJson(Map<String, dynamic> j) => AppUser(
-    id: j['id'] as int,
-    username: j['username'] as String,
-    name: (j['name'] ?? '') as String,
-    role: (j['role'] ?? 'volunteer') as String,
-    phone: (j['phone_number'] ?? '') as String,
-    city: (j['city'] ?? '') as String,
-    organizationType: (j['organization_type'] ?? '') as String,
-    organizationDescription: (j['organization_description'] ?? '') as String,
-    organizationStatus: j['organization_status'] as String?,
-  );
+        id: j['id'] as int,
+        username: j['username'] as String,
+        name: (j['name'] ?? '') as String,
+        role: (j['role'] ?? 'volunteer') as String,
+        email: (j['email'] ?? '') as String,
+        phone: (j['phone_number'] ?? '') as String,
+        city: (j['city'] ?? '') as String,
+        organizationType: (j['organization_type'] ?? '') as String,
+        organizationDescription: (j['organization_description'] ?? '') as String,
+        organizationStatus: j['organization_status'] as String?,
+      );
 }
 
 class Category {

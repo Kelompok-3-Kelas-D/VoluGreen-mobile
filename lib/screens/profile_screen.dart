@@ -6,91 +6,195 @@ import '../core/auth_provider.dart';
 import '../core/models.dart';
 import '../widgets/common.dart';
 import 'admin/report_form_screen.dart';
-import 'auth/register_screen.dart' show orgTypes;
+import 'auth/auth_form.dart';
 import 'explore/explore_screen.dart';
 
-/// Modul 1: profil, ubah data, ganti kata sandi, keluar. Dipakai semua peran.
-class ProfileScreen extends StatelessWidget {
+class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
+
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  bool _loggingOut = false;
+
+  Future<void> _logout() async {
+    if (_loggingOut) return;
+    setState(() => _loggingOut = true);
+    try {
+      if (await confirm(context, 'Keluar dari akun ini?') && mounted) {
+        await context.read<AuthProvider>().logout();
+      }
+    } finally {
+      if (mounted) setState(() => _loggingOut = false);
+    }
+  }
+
+  void _open(Widget screen) =>
+      Navigator.push(context, MaterialPageRoute<void>(builder: (_) => screen));
 
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
-    final u = auth.user!;
-    final roleLabel = {'volunteer': 'Relawan', 'organizer': 'Penyelenggara', 'admin': 'Admin'}[u.role]!;
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        Center(
-          child: CircleAvatar(
-            radius: 36,
-            backgroundColor: kRaised,
-            child: Text(
-              u.name.isEmpty ? '?' : u.name[0].toUpperCase(),
-              style: const TextStyle(fontSize: 28, color: kInkSecondary, fontWeight: FontWeight.w500),
+    final user = auth.user;
+    if (user == null) return const SizedBox.shrink();
+    final theme = Theme.of(context);
+    final name = user.name.trim().isEmpty ? user.username : user.name;
+    final role = switch (user.role) {
+      'admin' => 'Admin',
+      'organizer' => 'Penyelenggara',
+      _ => 'Relawan',
+    };
+    final organizationStatus = user.organizationStatus;
+    final organizationType = organizationTypes[user.organizationType];
+
+    return RefreshIndicator(
+      onRefresh: () => guarded(context, auth.refreshProfile),
+      child: ListView(
+        padding: const EdgeInsets.all(16),
+        physics: const AlwaysScrollableScrollPhysics(),
+        children: [
+          Card(
+            color: authGreen,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(24),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                children: [
+                  CircleAvatar(
+                    radius: 28,
+                    backgroundColor: authYellow,
+                    foregroundColor: authGreen,
+                    child: Text(
+                      name.characters.first.toUpperCase(),
+                      style: theme.textTheme.headlineSmall?.copyWith(
+                        color: authGreen,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    name,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      color: Colors.white,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    user.email.isEmpty ? user.username : user.email,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: Colors.white),
+                  ),
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    alignment: WrapAlignment.center,
+                    children: [
+                      Chip(label: Text(role), backgroundColor: Colors.white),
+                      if (user.isOrganizer && organizationStatus != null)
+                        Chip(
+                          avatar: const Icon(
+                            Icons.verified_user_outlined,
+                            size: 16,
+                          ),
+                          label: Text(switch (organizationStatus) {
+                            'pending' => 'Menunggu verifikasi',
+                            'verified' => 'Terverifikasi',
+                            'rejected' => 'Ditolak',
+                            _ => organizationStatus,
+                          }),
+                          backgroundColor: const Color(0xFFFBE9A0),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
-        const SizedBox(height: 12),
-        Center(child: Text(u.name, style: Theme.of(context).textTheme.titleLarge)),
-        Center(
-          child: Text(u.username, style: const TextStyle(color: kInkMuted)),
-        ),
-        const SizedBox(height: 8),
-        Center(
-          child: Wrap(
-            spacing: 8,
-            children: [
-              Chip(label: Text(roleLabel)),
-              if (u.isOrganizer && u.organizationStatus != null)
-                StatusChip(
-                  u.organizationStatus!,
-                  {
-                        'pending': 'Menunggu verifikasi',
-                        'verified': 'Terverifikasi',
-                        'rejected': 'Ditolak',
-                      }[u.organizationStatus!] ??
-                      u.organizationStatus!,
+          const SizedBox(height: 12),
+          if (!user.isAdmin)
+            Card(
+              child: Column(
+                children: [
+                  ListTile(
+                    leading: const Icon(Icons.phone_outlined),
+                    title: const Text('Nomor HP'),
+                    subtitle: Text(
+                      user.phone.isEmpty ? 'Belum diisi' : user.phone,
+                    ),
+                  ),
+                  ListTile(
+                    leading: const Icon(Icons.place_outlined),
+                    title: const Text('Kota'),
+                    subtitle: Text(
+                      user.city.isEmpty ? 'Belum diisi' : user.city,
+                    ),
+                  ),
+                  if (user.isOrganizer && organizationType != null)
+                    ListTile(
+                      leading: const Icon(Icons.groups_outlined),
+                      title: const Text('Jenis organisasi'),
+                      subtitle: Text(organizationType),
+                    ),
+                  if (user.isOrganizer &&
+                      user.organizationDescription.isNotEmpty)
+                    ListTile(
+                      leading: const Icon(Icons.description_outlined),
+                      title: const Text('Tentang organisasi'),
+                      subtitle: Text(user.organizationDescription),
+                    ),
+                  ListTile(
+                    leading: const Icon(Icons.edit_outlined),
+                    title: const Text('Ubah profil'),
+                    trailing: const Icon(Icons.chevron_right),
+                    enabled: !_loggingOut,
+                    onTap: () => _open(EditProfileScreen(user: user)),
+                  ),
+                ],
+              ),
+            ),
+          Card(
+            child: Column(
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.lock_outline),
+                  title: const Text('Ganti kata sandi'),
+                  trailing: const Icon(Icons.chevron_right),
+                  enabled: !_loggingOut,
+                  onTap: () => _open(const ChangePasswordScreen()),
                 ),
-            ],
+                if (user.isVolunteer)
+                  ListTile(
+                    leading: const Icon(Icons.bookmark_outline),
+                    title: const Text('Arsip kegiatan'),
+                    trailing: const Icon(Icons.chevron_right),
+                    enabled: !_loggingOut,
+                    onTap: () => _open(const BookmarksScreen()),
+                  ),
+                ListTile(
+                  leading: const Icon(Icons.flag_outlined),
+                  title: const Text('Laporkan masalah'),
+                  trailing: const Icon(Icons.chevron_right),
+                  enabled: !_loggingOut,
+                  onTap: () => _open(const ReportFormScreen()),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.logout),
+                  iconColor: theme.colorScheme.error,
+                  textColor: theme.colorScheme.error,
+                  title: Text(_loggingOut ? 'Sedang keluar…' : 'Keluar'),
+                  onTap: _loggingOut ? null : _logout,
+                ),
+              ],
+            ),
           ),
-        ),
-        const SizedBox(height: 16),
-        if (u.phone.isNotEmpty) ListTile(leading: const Icon(Icons.phone), title: Text(u.phone)),
-        if (u.city.isNotEmpty) ListTile(leading: const Icon(Icons.place), title: Text(u.city)),
-        const Divider(),
-        if (!u.isAdmin)
-          ListTile(
-            leading: const Icon(Icons.edit),
-            title: const Text('Ubah profil'),
-            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => EditProfileScreen(user: u))),
-          ),
-        if (u.isVolunteer)
-          ListTile(
-            leading: const Icon(Icons.bookmark),
-            title: const Text('Arsip kegiatan'),
-            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const BookmarksScreen())),
-          ),
-        ListTile(
-          leading: const Icon(Icons.lock_outline),
-          title: const Text('Ganti kata sandi'),
-          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ChangePasswordScreen())),
-        ),
-        ListTile(
-          leading: const Icon(Icons.flag_outlined),
-          title: const Text('Laporkan masalah'),
-          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ReportFormScreen())),
-        ),
-        ListTile(
-          leading: Icon(Icons.logout, color: Theme.of(context).colorScheme.error),
-          title: const Text('Keluar'),
-          onTap: () async {
-            if (await confirm(context, 'Keluar dari akun ini?') && context.mounted) {
-              await context.read<AuthProvider>().logout();
-            }
-          },
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -104,74 +208,163 @@ class EditProfileScreen extends StatefulWidget {
 }
 
 class _EditProfileScreenState extends State<EditProfileScreen> {
+  final _form = GlobalKey<FormState>();
   late final _name = TextEditingController(text: widget.user.name);
   late final _phone = TextEditingController(text: widget.user.phone);
   late final _city = TextEditingController(text: widget.user.city);
-  late final _desc = TextEditingController(text: widget.user.organizationDescription);
-  late String _type = orgTypes.containsKey(widget.user.organizationType) ? widget.user.organizationType : 'campus';
+  late final _description = TextEditingController(
+    text: widget.user.organizationDescription,
+  );
+  late String? _organizationType =
+      organizationTypes.containsKey(widget.user.organizationType)
+      ? widget.user.organizationType
+      : null;
   bool _busy = false;
-  ApiException? _err;
+  ApiException? _error;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _phone.dispose();
+    _city.dispose();
+    _description.dispose();
+    super.dispose();
+  }
 
   Future<void> _save() async {
-    setState(() {
-      _busy = true;
-      _err = null;
-    });
+    if (_busy) return;
+    setState(() => _error = null);
+    if (!_form.currentState!.validate()) return;
+    FocusScope.of(context).unfocus();
+    setState(() => _busy = true);
     try {
       await context.read<AuthProvider>().updateProfile({
-        'name': _name.text,
-        'phone_number': _phone.text,
-        'city': _city.text,
-        if (widget.user.isOrganizer) ...{'organization_type': _type, 'organization_description': _desc.text},
+        'name': _name.text.trim(),
+        'phone_number': _phone.text.trim(),
+        'city': _city.text.trim(),
+        if (widget.user.isOrganizer) ...{
+          'organization_type': _organizationType,
+          'organization_description': _description.text.trim(),
+        },
       });
-      if (!mounted) return;
+      if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
       showSnack(context, 'Perubahan profil tersimpan.');
       Navigator.pop(context);
-    } on ApiException catch (e) {
-      if (mounted) setState(() => _err = e);
+    } on ApiException catch (error) {
+      if (mounted) setState(() => _error = error);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
 
-  Widget _f(TextEditingController c, String label, String key, {int lines = 1}) => Padding(
+  Widget _field(
+    TextEditingController controller,
+    String label,
+    String field, {
+    FormFieldValidator<String>? validator,
+    TextInputType? keyboardType,
+    required int maxLength,
+    int lines = 1,
+  }) => Padding(
     padding: const EdgeInsets.only(bottom: 12),
-    child: TextField(
-      controller: c,
+    child: TextFormField(
+      controller: controller,
+      enabled: !_busy,
+      validator: validator,
+      maxLength: maxLength,
       maxLines: lines,
-      decoration: InputDecoration(labelText: label, errorText: fieldError(_err, key)),
+      keyboardType: keyboardType,
+      textInputAction: lines == 1
+          ? TextInputAction.next
+          : TextInputAction.newline,
+      decoration: InputDecoration(
+        labelText: label,
+        errorText: fieldError(_error, field),
+        counterText: '',
+      ),
     ),
   );
 
   @override
   Widget build(BuildContext context) {
-    final org = widget.user.isOrganizer;
-    return Scaffold(
-      appBar: AppBar(title: const Text('Ubah profil')),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          _f(_name, org ? 'Nama organisasi' : 'Nama lengkap', 'name'),
-          _f(_phone, 'Nomor HP', 'phone_number'),
-          _f(_city, 'Kota', 'city'),
-          if (org) ...[
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: DropdownButtonFormField<String>(
-                initialValue: _type,
-                decoration: const InputDecoration(labelText: 'Jenis organisasi'),
-                items: [for (final e in orgTypes.entries) DropdownMenuItem(value: e.key, child: Text(e.value))],
-                onChanged: (v) => setState(() => _type = v!),
+    final organizer = widget.user.isOrganizer;
+    return PopScope(
+      canPop: !_busy,
+      child: Scaffold(
+        appBar: AppBar(title: const Text('Ubah profil')),
+        body: Form(
+          key: _form,
+          child: AuthFormBody(
+            children: [
+              _field(
+                _name,
+                organizer ? 'Nama organisasi' : 'Nama lengkap',
+                'name',
+                maxLength: 150,
+                validator: requiredText,
               ),
-            ),
-            _f(_desc, 'Tentang organisasi', 'organization_description', lines: 3),
-            const Text('Mengubah data organisasi membutuhkan verifikasi ulang oleh admin.'),
-            const SizedBox(height: 12),
-          ],
-          if (_err != null && _err!.errors.isEmpty)
-            Text(_err!.message, style: TextStyle(color: Theme.of(context).colorScheme.error)),
-          FilledButton(onPressed: _busy ? null : _save, child: const Text('Simpan')),
-        ],
+              _field(
+                _phone,
+                'Nomor HP',
+                'phone_number',
+                maxLength: 20,
+                keyboardType: TextInputType.phone,
+                validator: validatePhone,
+              ),
+              _field(_city, 'Kota (opsional)', 'city', maxLength: 100),
+              if (organizer) ...[
+                DropdownButtonFormField<String>(
+                  initialValue: _organizationType,
+                  isExpanded: true,
+                  decoration: InputDecoration(
+                    labelText: 'Jenis organisasi',
+                    errorText: fieldError(_error, 'organization_type'),
+                  ),
+                  items: [
+                    for (final entry in organizationTypes.entries)
+                      DropdownMenuItem(
+                        value: entry.key,
+                        child: Text(entry.value),
+                      ),
+                  ],
+                  onChanged: _busy
+                      ? null
+                      : (value) => setState(() => _organizationType = value),
+                  validator: (value) =>
+                      value == null ? 'Pilih jenis organisasi.' : null,
+                ),
+                const SizedBox(height: 12),
+                _field(
+                  _description,
+                  'Tentang organisasi (opsional)',
+                  'organization_description',
+                  maxLength: 2000,
+                  lines: 3,
+                ),
+                const Text(
+                  'Perubahan data organisasi perlu diverifikasi ulang oleh admin.',
+                ),
+                const SizedBox(height: 12),
+              ],
+              AuthFormError(
+                _error,
+                fields: {
+                  'name',
+                  'phone_number',
+                  'city',
+                  if (organizer) ...{
+                    'organization_type',
+                    'organization_description',
+                  },
+                },
+              ),
+              FilledButton(
+                onPressed: _busy ? null : _save,
+                child: Text(_busy ? 'Menyimpan…' : 'Simpan'),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -185,48 +378,97 @@ class ChangePasswordScreen extends StatefulWidget {
 }
 
 class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
+  final _form = GlobalKey<FormState>();
   final _old = TextEditingController();
   final _new = TextEditingController();
+  final _confirmation = TextEditingController();
   bool _busy = false;
-  ApiException? _err;
+  ApiException? _error;
+
+  @override
+  void dispose() {
+    _old.dispose();
+    _new.dispose();
+    _confirmation.dispose();
+    super.dispose();
+  }
 
   Future<void> _save() async {
-    setState(() {
-      _busy = true;
-      _err = null;
-    });
+    if (_busy) return;
+    setState(() => _error = null);
+    if (!_form.currentState!.validate()) return;
+    FocusScope.of(context).unfocus();
+    setState(() => _busy = true);
     try {
-      await context.read<AuthProvider>().changePassword(_old.text, _new.text);
-      if (!mounted) return;
+      await context.read<AuthProvider>().changePassword(
+        _old.text,
+        _new.text,
+        _confirmation.text,
+      );
+      if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
       showSnack(context, 'Kata sandi diperbarui.');
       Navigator.pop(context);
-    } on ApiException catch (e) {
-      if (mounted) setState(() => _err = e);
+    } on ApiException catch (error) {
+      if (mounted) setState(() => _error = error);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Ganti kata sandi')),
-    body: ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        TextField(
-          controller: _old,
-          obscureText: true,
-          decoration: InputDecoration(labelText: 'Kata sandi lama', errorText: fieldError(_err, 'old_password')),
+  Widget build(BuildContext context) => PopScope(
+    canPop: !_busy,
+    child: Scaffold(
+      appBar: AppBar(title: const Text('Ganti kata sandi')),
+      body: AutofillGroup(
+        child: Form(
+          key: _form,
+          child: AuthFormBody(
+            children: [
+              AuthPasswordField(
+                controller: _old,
+                label: 'Kata sandi lama',
+                enabled: !_busy,
+                errorText: fieldError(_error, 'old_password'),
+              ),
+              const SizedBox(height: 12),
+              AuthPasswordField(
+                controller: _new,
+                label: 'Kata sandi baru',
+                enabled: !_busy,
+                isNew: true,
+                validator: validateNewPassword,
+                errorText: fieldError(_error, 'new_password1'),
+              ),
+              const SizedBox(height: 12),
+              AuthPasswordField(
+                controller: _confirmation,
+                label: 'Ulangi kata sandi baru',
+                enabled: !_busy,
+                isNew: true,
+                validator: (value) => value != _new.text
+                    ? 'Konfirmasi kata sandi belum cocok.'
+                    : requiredText(value),
+                errorText: fieldError(_error, 'new_password2'),
+                onSubmitted: (_) => _save(),
+              ),
+              const SizedBox(height: 16),
+              AuthFormError(
+                _error,
+                fields: const {
+                  'old_password',
+                  'new_password1',
+                  'new_password2',
+                },
+              ),
+              FilledButton(
+                onPressed: _busy ? null : _save,
+                child: Text(_busy ? 'Menyimpan…' : 'Simpan'),
+              ),
+            ],
+          ),
         ),
-        const SizedBox(height: 12),
-        TextField(
-          controller: _new,
-          obscureText: true,
-          decoration: InputDecoration(labelText: 'Kata sandi baru', errorText: fieldError(_err, 'new_password2')),
-        ),
-        const SizedBox(height: 16),
-        FilledButton(onPressed: _busy ? null : _save, child: const Text('Simpan')),
-      ],
+      ),
     ),
   );
 }
@@ -236,14 +478,15 @@ class BookmarksScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Arsip kegiatan')),
-    body: AsyncListView<Activity>(
-      load: () async => [
-        for (final a in await context.read<ApiClient>().get('bookmarks/') as List)
-          Activity.fromJson(a as Map<String, dynamic>),
-      ],
-      emptyText: 'Belum ada kegiatan yang diarsipkan.',
-      itemBuilder: (context, a, reload) => ActivityCard(activity: a, guest: false, onReturn: reload),
-    ),
-  );
+        appBar: AppBar(title: const Text('Arsip kegiatan')),
+        body: AsyncListView<Activity>(
+          load: () async => [
+            for (final a in await context.read<ApiClient>().get('bookmarks/') as List)
+              Activity.fromJson(a as Map<String, dynamic>)
+          ],
+          emptyText: 'Belum ada kegiatan yang diarsipkan.',
+          itemBuilder: (context, a, reload) =>
+              ActivityCard(activity: a, guest: false, onReturn: reload),
+        ),
+      );
 }
