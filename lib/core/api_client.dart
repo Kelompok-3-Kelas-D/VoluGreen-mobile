@@ -1,12 +1,16 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:http/http.dart' as http;
 
 /// Alamat server Django. Ubah saat build:
 /// `flutter run --dart-define=API_BASE=https://rayhan-fairuz51-volugreen.pws.cs.ui.ac.id`
-/// Default `10.0.2.2` = localhost milik host untuk emulator Android.
-const String kApiBase =
-    String.fromEnvironment('API_BASE', defaultValue: 'http://10.0.2.2:8000');
+/// Tanpa `API_BASE`: web (Chrome) memakai `localhost:8000`, emulator Android
+/// memakai `10.0.2.2:8000` (alamat localhost milik komputer dari emulator).
+const String _apiBaseOverride = String.fromEnvironment('API_BASE');
+final String kApiBase = _apiBaseOverride.isNotEmpty
+    ? _apiBaseOverride
+    : (kIsWeb ? 'http://localhost:8000' : 'http://10.0.2.2:8000');
 const String _prefix = '/api/v1';
 
 class ApiException implements Exception {

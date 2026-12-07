@@ -242,7 +242,7 @@ class StatusBreakdown extends StatelessWidget {
           height: 8,
           child: total == 0
               ? const ColoredBox(color: kRaised, child: SizedBox.expand())
-              : Row(children: [
+              : Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   for (final (i, e) in filled.indexed) ...[
                     if (i > 0) const SizedBox(width: 2),
                     Expanded(flex: e.value, child: ColoredBox(color: statusColor(e.key))),
