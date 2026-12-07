@@ -52,14 +52,19 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.all(24),
                   children: const [
-                    SizedBox(height: 100),
-                    Icon(Icons.bookmarks_outlined, size: 48),
+                    SizedBox(height: 96),
+                    Icon(Icons.bookmarks_outlined, size: 32, color: kInkMuted),
                     SizedBox(height: 12),
-                    Text('Arsipmu masih kosong', textAlign: TextAlign.center),
-                    SizedBox(height: 8),
                     Text(
-                      'Simpan kegiatan dari halaman detail untuk menemukannya lagi di sini.',
+                      'Arsipmu masih kosong',
                       textAlign: TextAlign.center,
+                      style: TextStyle(color: kInk, fontSize: 16, fontWeight: FontWeight.w600),
+                    ),
+                    SizedBox(height: 4),
+                    Text(
+                      'Simpan kegiatan dari halaman detail untuk menemukannya lagi di sini',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: kInkSecondary),
                     ),
                   ],
                 )

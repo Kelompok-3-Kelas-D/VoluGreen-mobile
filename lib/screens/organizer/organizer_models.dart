@@ -177,23 +177,23 @@ class ImpactRules {
 
   static String? validateKg(String? raw) {
     final s = normalizeNumber(raw ?? '');
-    if (s.isEmpty) return 'Wajib diisi (isi 0 bila tidak ada).';
+    if (s.isEmpty) return 'Wajib diisi (isi 0 bila tidak ada)';
     final v = double.tryParse(s);
-    if (v == null || !v.isFinite) return 'Harus berupa angka.';
-    if (v < 0) return 'Tidak boleh negatif.';
-    if (v > maxKg) return 'Maksimal 999999,99 kg.';
+    if (v == null || !v.isFinite) return 'Harus berupa angka';
+    if (v < 0) return 'Tidak boleh negatif';
+    if (v > maxKg) return 'Maksimal 999999,99 kg';
     final dot = s.indexOf('.');
-    if (dot >= 0 && s.length - dot - 1 > 2) return 'Maksimal 2 angka di belakang koma.';
+    if (dot >= 0 && s.length - dot - 1 > 2) return 'Maksimal 2 angka di belakang koma';
     return null;
   }
 
   static String? validateCount(String? raw) {
     final s = (raw ?? '').trim();
-    if (s.isEmpty) return 'Wajib diisi (isi 0 bila tidak ada).';
+    if (s.isEmpty) return 'Wajib diisi (isi 0 bila tidak ada)';
     final v = int.tryParse(s);
-    if (v == null) return 'Harus berupa bilangan bulat.';
-    if (v < 0) return 'Tidak boleh negatif.';
-    if (v > maxCount) return 'Angka terlalu besar.';
+    if (v == null) return 'Harus berupa bilangan bulat';
+    if (v < 0) return 'Tidak boleh negatif';
+    if (v > maxCount) return 'Angka terlalu besar';
     return null;
   }
 
@@ -283,7 +283,7 @@ class ActivityRules {
 
   /// Kunci galat untuk aturan lintas-kolom (sama dengan Django `non-field errors`).
   static const formKey = '__all__';
-  static const pairMessage = 'Isi latitude dan longitude bersama-sama, atau kosongkan keduanya.';
+  static const pairMessage = 'Isi latitude dan longitude bersama-sama, atau kosongkan keduanya';
 
   static String? _required(String? raw, String label, {int? max}) {
     final s = (raw ?? '').trim();
@@ -304,11 +304,11 @@ class ActivityRules {
 
   static String? validateKuota(String? raw) {
     final s = (raw ?? '').trim();
-    if (s.isEmpty) return 'Kuota wajib diisi.';
+    if (s.isEmpty) return 'Kuota wajib diisi';
     final n = int.tryParse(s);
-    if (n == null) return 'Kuota harus berupa bilangan bulat.';
+    if (n == null) return 'Kuota harus berupa bilangan bulat';
     if (n < minKuota) return 'Kuota minimal $minKuota relawan.';
-    if (n > maxKuota) return 'Kuota terlalu besar.';
+    if (n > maxKuota) return 'Kuota terlalu besar';
     return null;
   }
 
@@ -322,7 +322,7 @@ class ActivityRules {
     final limit = latitude ? 90 : 180;
     if (v < -limit || v > limit) return '$label harus antara -$limit dan $limit.';
     final dot = s.indexOf('.');
-    if (dot >= 0 && s.length - dot - 1 > 6) return 'Maksimal 6 angka di belakang koma.';
+    if (dot >= 0 && s.length - dot - 1 > 6) return 'Maksimal 6 angka di belakang koma';
     return null;
   }
 
@@ -335,8 +335,8 @@ class ActivityRules {
 
     put('nama', validateNama(i.nama));
     put('deskripsi', validateDeskripsi(i.deskripsi));
-    put('kategori', i.kategoriId == null ? 'Pilih kategori kegiatan.' : null);
-    put('tanggal_mulai', i.tanggalMulai == null ? 'Pilih tanggal dan jam mulai.' : null);
+    put('kategori', i.kategoriId == null ? 'Pilih kategori kegiatan' : null);
+    put('tanggal_mulai', i.tanggalMulai == null ? 'Pilih tanggal dan jam mulai' : null);
     put('nama_lokasi', validateLokasi(i.namaLokasi));
     put('alamat', validateAlamat(i.alamat));
     put('kota', validateKota(i.kota));
@@ -398,8 +398,8 @@ class ApplicationRules {
     final s = (raw ?? '').trim();
     if (s.isEmpty) return null;
     final n = int.tryParse(s);
-    if (n == null) return 'Jam kontribusi harus berupa bilangan bulat.';
-    if (n < 0) return 'Jam kontribusi tidak boleh negatif.';
+    if (n == null) return 'Jam kontribusi harus berupa bilangan bulat';
+    if (n < 0) return 'Jam kontribusi tidak boleh negatif';
     return null;
   }
 

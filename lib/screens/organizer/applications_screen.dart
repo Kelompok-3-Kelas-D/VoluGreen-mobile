@@ -34,10 +34,10 @@ class _ApplicationsScreenState extends State<ApplicationsScreen> {
   }
 
   static const _doneMessages = {
-    ApplicationStatus.accepted: 'Pendaftar diterima.',
-    ApplicationStatus.rejected: 'Pendaftar ditolak.',
-    ApplicationStatus.completed: 'Kehadiran dicatat.',
-    ApplicationStatus.absent: 'Ditandai tidak hadir.',
+    ApplicationStatus.accepted: 'Pendaftar diterima',
+    ApplicationStatus.rejected: 'Pendaftar ditolak',
+    ApplicationStatus.completed: 'Kehadiran dicatat',
+    ApplicationStatus.absent: 'Ditandai tidak hadir',
   };
 
   Future<void> _setStatus(Registration r, String target) async {
@@ -90,7 +90,7 @@ class _ApplicationsScreenState extends State<ApplicationsScreen> {
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: Padding(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -105,7 +105,7 @@ class _ApplicationsScreenState extends State<ApplicationsScreen> {
                 StatusChip(r.status, r.statusLabel),
               ],
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 8),
             Text('Motivasi: ${r.motivasi}'),
             Text('Kontak darurat: ${r.kontakDarurat}'),
             if (r.pengalaman.isNotEmpty) Text('Pengalaman: ${r.pengalaman}'),
@@ -116,7 +116,7 @@ class _ApplicationsScreenState extends State<ApplicationsScreen> {
             if (r.status == ApplicationStatus.completed)
               Text('Kontribusi: ${r.jamKontribusi} jam'),
             if (targets.isNotEmpty) ...[
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
                 children: [
@@ -183,7 +183,7 @@ class _ApplicationsScreenState extends State<ApplicationsScreen> {
                     padding: const EdgeInsets.symmetric(vertical: 48),
                     child: Center(
                       child: Text(
-                        'Belum ada relawan yang mendaftar.',
+                        'Belum ada relawan yang mendaftar',
                         textAlign: TextAlign.center,
                         style: TextStyle(color: Theme.of(context).hintColor),
                       ),

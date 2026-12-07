@@ -45,7 +45,7 @@ void main() {
     await tester.tap(submit);
     await tester.pumpAndSettle();
     expect(
-      find.text('Setujui Syarat & Ketentuan untuk mendaftar.'),
+      find.text('Setujui Syarat & Ketentuan untuk mendaftar'),
       findsOneWidget,
     );
     expect(find.text('Kota domisili'), findsOneWidget);

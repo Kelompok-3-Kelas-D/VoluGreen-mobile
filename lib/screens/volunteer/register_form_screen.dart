@@ -74,7 +74,7 @@ class _RegisterFormScreenState extends State<RegisterFormScreen> {
         await api.post('volunteer/activities/${widget.activity!.id}/register/', body);
       }
       if (!mounted) return;
-      showSnack(context, _isEditing ? 'Pendaftaran diperbarui.' : 'Pendaftaran terkirim, menunggu konfirmasi penyelenggara.');
+      showSnack(context, _isEditing ? 'Pendaftaran diperbarui' : 'Pendaftaran terkirim, menunggu konfirmasi penyelenggara');
       Navigator.pop(context, true);
     } on ApiException catch (e) {
       if (mounted) setState(() => _err = e);
@@ -98,28 +98,27 @@ class _RegisterFormScreenState extends State<RegisterFormScreen> {
   Widget build(BuildContext context) {
     final globalError = _globalError;
     return Scaffold(
-      backgroundColor: VgColors.canvasBg,
       appBar: vgAppBar(title: Text(_isEditing ? 'Ubah pendaftaran' : 'Daftar kegiatan')),
       body: SafeArea(
         top: false,
         child: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 32), children: [
           _buildHero(),
-          const SizedBox(height: 14),
+          const SizedBox(height: 16),
           _PolicyTip(),
-          const SizedBox(height: 14),
+          const SizedBox(height: 16),
           VgSurfaceCard(
-            padding: const EdgeInsets.fromLTRB(18, 20, 18, 20),
+            padding: const EdgeInsets.fromLTRB(16, 20, 16, 20),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Text(_isEditing ? 'PERBARUI INFORMASI' : 'FORMULIR RELAWAN', style: VgText.eyebrow),
+              Text(_isEditing ? 'Perbarui informasi' : 'Formulir relawan', style: VgText.eyebrow),
               const SizedBox(height: 4),
               Text(_isEditing ? 'Ubah data pendaftaranmu' : 'Ceritakan dirimu kepada penyelenggara',
                   style: VgText.heading),
-              const SizedBox(height: 18),
+              const SizedBox(height: 16),
               if (globalError != null) ...[
                 VgCallout(
                   tone: VgTone.danger,
                   icon: Icons.error_outline_rounded,
-                  title: 'PENDAFTARAN BELUM BERHASIL',
+                  title: 'Pendaftaran belum berhasil',
                   message: globalError,
                 ),
                 const SizedBox(height: 16),
@@ -160,7 +159,7 @@ class _RegisterFormScreenState extends State<RegisterFormScreen> {
                 minLines: 2,
                 textCapitalization: TextCapitalization.sentences,
                 decoration: vgInputDecoration(
-                  hint: 'Pernah mengikuti kegiatan relawan lingkungan sebelumnya? Ceritakan singkat bila ada...',
+                  hint: 'Kegiatan relawan lingkungan yang pernah kamu ikuti, bila ada',
                   errorText: fieldError(_err, 'pengalaman_relevan'),
                 ),
               ),
@@ -170,12 +169,12 @@ class _RegisterFormScreenState extends State<RegisterFormScreen> {
                 controller: _kebutuhan,
                 textCapitalization: TextCapitalization.sentences,
                 decoration: vgInputDecoration(
-                  hint: 'Contoh: Alergi debu, vegetarian, tidak ada',
+                  hint: 'Contoh: alergi debu, vegetarian',
                   icon: Icons.favorite_border_rounded,
                   errorText: fieldError(_err, 'kebutuhan_khusus'),
                 ),
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 16),
               _CommitmentTile(
                 value: _committed,
                 onChanged: (v) => setState(() => _committed = v),
@@ -189,7 +188,7 @@ class _RegisterFormScreenState extends State<RegisterFormScreen> {
               ),
               if (!_committed) ...[
                 const SizedBox(height: 8),
-                const Text('Centang pernyataan komitmen untuk melanjutkan.',
+                const Text('Centang pernyataan komitmen untuk melanjutkan',
                     textAlign: TextAlign.center, style: VgText.meta),
               ],
             ]),
@@ -206,15 +205,15 @@ class _RegisterFormScreenState extends State<RegisterFormScreen> {
       final filled = (a.kuota - a.sisaKuota).clamp(0, a.kuota);
       final place = [a.namaLokasi, a.kota].where((s) => s.isNotEmpty).join(', ');
       return VgHeroBanner(
-        eyebrow: 'RINGKASAN KEGIATAN',
+        eyebrow: 'Ringkasan kegiatan',
         title: a.nama,
         trailing: a.kategori.isEmpty ? null : VgGoldPill(a.kategori),
         bottom: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           if (a.penyelenggara.isNotEmpty)
-            VgHeroMeta(icon: Icons.apartment_rounded, text: 'Penyelenggara: ${a.penyelenggara}'),
+            VgHeroMeta(icon: Icons.apartment_rounded, text: a.penyelenggara),
           VgHeroMeta(icon: Icons.calendar_today_rounded, text: formatDate(a.tanggalMulai)),
           if (place.isNotEmpty) VgHeroMeta(icon: Icons.place_outlined, text: place),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           VgHeroStatStrip(items: [
             ('${a.kuota}', 'Total kuota'),
             ('$filled', 'Terisi'),
@@ -225,7 +224,7 @@ class _RegisterFormScreenState extends State<RegisterFormScreen> {
     }
     final r = widget.existing!;
     return VgHeroBanner(
-      eyebrow: 'PERBARUI PENDAFTARAN',
+      eyebrow: 'Perbarui pendaftaran',
       eyebrowIcon: Icons.edit_note_rounded,
       title: r.kegiatanNama,
       trailing: VgStatusBadge(status: r.status, label: r.statusLabel),
@@ -244,22 +243,16 @@ class _PolicyTip extends StatelessWidget {
     return VgDetailBox(
       tone: VgTone.gold,
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Container(
-          width: 34,
-          height: 34,
-          decoration: const BoxDecoration(shape: BoxShape.circle, color: VgColors.sunlightGold),
-          child: const Icon(Icons.shield_outlined, size: 18, color: VgColors.ink),
-        ),
-        const SizedBox(width: 12),
+        const Icon(Icons.info_outline, size: 16, color: VgColors.goldInk),
+        const SizedBox(width: 8),
         const Expanded(
           child: Text.rich(
             TextSpan(children: [
-              TextSpan(text: 'Kebijakan Satu Pendaftaran: ', style: TextStyle(fontWeight: FontWeight.w800)),
+              TextSpan(text: 'Satu pendaftaran per kegiatan. ', style: TextStyle(fontWeight: FontWeight.w600)),
               TextSpan(
-                  text: 'Setiap relawan hanya dapat mendaftar satu kali pada kegiatan yang sama. '
-                      'Informasi masih dapat diperbarui sebelum jadwal kegiatan dimulai.'),
+                  text: 'Data pendaftaran masih bisa diperbarui sebelum kegiatan dimulai'),
             ]),
-            style: TextStyle(fontSize: 13.5, height: 1.5, color: VgColors.inkBody),
+            style: TextStyle(fontSize: 13, height: 1.5, color: VgColors.inkBody),
           ),
         ),
       ]),
@@ -277,23 +270,23 @@ class _CommitmentTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: value ? VgColors.mintSoft : VgColors.surface,
+      color: value ? VgColors.mintBorder : VgColors.surface,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: BorderSide(color: value ? VgColors.mintBorder : VgColors.line),
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: value ? VgColors.mintBorder : kControlLine),
       ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(12),
         onTap: () => onChanged(!value),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(4, 6, 14, 6),
+          padding: const EdgeInsets.fromLTRB(4, 8, 16, 8),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Checkbox(
               value: value,
               onChanged: (v) => onChanged(v ?? false),
               activeColor: VgColors.forest,
               side: const BorderSide(color: VgColors.faint, width: 1.5),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
             ),
             const Expanded(
               child: Padding(
@@ -301,7 +294,7 @@ class _CommitmentTile extends StatelessWidget {
                 child: Text(
                   'Saya berkomitmen hadir tepat waktu sesuai jadwal kegiatan dan mematuhi '
                   'panduan keselamatan dari penyelenggara.',
-                  style: TextStyle(fontSize: 13.5, height: 1.45, color: VgColors.inkBody),
+                  style: TextStyle(fontSize: 13, height: 1.45, color: VgColors.inkBody),
                 ),
               ),
             ),

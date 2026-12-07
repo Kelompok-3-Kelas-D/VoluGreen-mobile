@@ -89,7 +89,7 @@ class OrganizerActivitiesScreenState extends State<OrganizerActivitiesScreen> {
     if (!fresh.isDraft) {
       showSnack(
         context,
-        'Kegiatan ini sudah ditinjau admin dan tidak dapat diedit lagi.',
+        'Kegiatan ini sudah ditinjau admin dan tidak dapat diedit lagi',
         error: true,
       );
       await _changed();
@@ -107,7 +107,7 @@ class OrganizerActivitiesScreenState extends State<OrganizerActivitiesScreen> {
       return;
     await guarded(context, () async {
       await _service.deleteActivity(a.id);
-    }, success: 'Draft dihapus.');
+    }, success: 'Draft dihapus');
     if (mounted) await _changed();
   }
 
@@ -178,7 +178,7 @@ class OrganizerActivitiesScreenState extends State<OrganizerActivitiesScreen> {
                   ? 'Belum ada kegiatan.\nAjukan kegiatan pertamamu dengan tombol di bawah.'
                   : _query.isNotEmpty
                   ? 'Tidak ada hasil untuk "$_query".'
-                  : 'Tidak ada kegiatan pada status ini.';
+                  : 'Tidak ada kegiatan pada status ini';
               return RefreshIndicator(
                 onRefresh: reload,
                 child: ListView(
@@ -246,7 +246,7 @@ class _OrganizerActivityCard extends StatelessWidget {
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: Padding(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -261,7 +261,7 @@ class _OrganizerActivityCard extends StatelessWidget {
                 StatusChip(a.status, a.statusLabel),
               ],
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 8),
             Text(formatDate(a.tanggalMulai)),
             Text('${a.namaLokasi}, ${a.kota}'),
             Text(
@@ -269,7 +269,7 @@ class _OrganizerActivityCard extends StatelessWidget {
               '${a.pendaftarMenunggu > 0 ? ' (${a.pendaftarMenunggu} menunggu)' : ''}',
             ),
             if (impact != null) Text('Dampak: ${impact.summaryLine}'),
-            const SizedBox(height: 6),
+            const SizedBox(height: 8),
             Wrap(
               spacing: 4,
               children: [

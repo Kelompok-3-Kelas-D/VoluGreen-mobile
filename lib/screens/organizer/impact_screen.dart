@@ -90,7 +90,7 @@ class _ImpactScreenState extends State<ImpactScreen> {
     try {
       await _service.saveImpact(widget.activity.id, input);
       if (!mounted) return;
-      showSnack(context, 'Laporan dampak tersimpan.');
+      showSnack(context, 'Laporan dampak tersimpan');
       Navigator.pop(context);
     } on ApiException catch (e) {
       if (mounted) setState(() => _server = e);

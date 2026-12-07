@@ -133,7 +133,7 @@ class _ActivityFormScreenState extends State<ActivityFormScreen> {
         await _service.createActivity(input);
       }
       if (!mounted) return;
-      showSnack(context, 'Kegiatan terkirim untuk ditinjau admin.');
+      showSnack(context, 'Kegiatan terkirim untuk ditinjau admin');
       Navigator.pop(context);
     } on ApiException catch (e) {
       if (mounted) setState(() => _server = e);

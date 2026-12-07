@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 import '../../widgets/common.dart';
 import 'organizer_models.dart';
 
-/// Diagram batang bertumpuk sederhana + legenda jumlah per status kegiatan.
+/// Batang bertumpuk status kegiatan, sama dengan diagram status di ringkasan admin.
 class ActivityStatusBar extends StatelessWidget {
   const ActivityStatusBar({super.key, required this.draft, required this.terbit, required this.diarsipkan});
   final int draft;
@@ -12,37 +12,10 @@ class ActivityStatusBar extends StatelessWidget {
   final int diarsipkan;
 
   @override
-  Widget build(BuildContext context) {
-    final parts = [
-      (ActivityStatus.labels[ActivityStatus.draft]!, draft, Colors.orange),
-      (ActivityStatus.labels[ActivityStatus.published]!, terbit, Colors.green),
-      (ActivityStatus.labels[ActivityStatus.archived]!, diarsipkan, Colors.blueGrey),
-    ];
-    final total = draft + terbit + diarsipkan;
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      ClipRRect(
-        borderRadius: BorderRadius.circular(6),
-        child: SizedBox(
-          height: 10,
-          child: total == 0
-              ? ColoredBox(color: Colors.grey.shade200, child: const SizedBox.expand())
-              : Row(children: [
-                  for (final p in parts)
-                    if (p.$2 > 0) Expanded(flex: p.$2, child: ColoredBox(color: p.$3)),
-                ]),
-        ),
-      ),
-      const SizedBox(height: 6),
-      Wrap(spacing: 12, runSpacing: 4, children: [
-        for (final p in parts)
-          Row(mainAxisSize: MainAxisSize.min, children: [
-            Container(width: 8, height: 8, decoration: BoxDecoration(color: p.$3, shape: BoxShape.circle)),
-            const SizedBox(width: 4),
-            Text('${p.$1}: ${p.$2}', style: Theme.of(context).textTheme.bodySmall),
-          ]),
-      ]),
-    ]);
-  }
+  Widget build(BuildContext context) => StatusBreakdown(
+    counts: {ActivityStatus.draft: draft, ActivityStatus.published: terbit, ActivityStatus.archived: diarsipkan},
+    labels: ActivityStatus.labels,
+  );
 }
 
 /// Dialog tolak pendaftar dengan catatan opsional (`pesan`, maks 500 karakter).
@@ -81,7 +54,6 @@ class _RejectDialogState extends State<_RejectDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-        icon: Icon(Icons.block, color: Theme.of(context).colorScheme.error),
         title: const Text('Tolak pendaftar?'),
         content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('"${widget.volunteer}"'),
@@ -142,7 +114,6 @@ class _HoursDialogState extends State<_HoursDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-        icon: const Icon(Icons.check_circle_outline, color: kGreen),
         title: const Text('Tandai hadir?'),
         content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('"${widget.volunteer}"'),

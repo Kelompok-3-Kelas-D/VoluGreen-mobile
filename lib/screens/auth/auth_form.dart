@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../../core/api_client.dart';
+import '../../widgets/common.dart';
 
-const authGreen = Color(0xFF114B3B);
-const authYellow = Color(0xFFF6D24A);
-const authBackground = Color(0xFFF2F5F3);
+/// Warna lama modul auth, kini menunjuk ke token bersama.
+const authGreen = kGreen;
+const authYellow = kRaised;
+const authBackground = Colors.white;
 
 const organizationTypes = {
   'waste_bank': 'Bank sampah',
@@ -15,21 +17,21 @@ const organizationTypes = {
 };
 
 String? requiredText(String? value) =>
-    value == null || value.trim().isEmpty ? 'Bagian ini wajib diisi.' : null;
+    value == null || value.trim().isEmpty ? 'Bagian ini wajib diisi' : null;
 
 String? validatePhone(String? value) {
   final phone = value?.trim() ?? '';
-  if (requiredText(phone) != null) return 'Masukkan nomor HP.';
+  if (requiredText(phone) != null) return 'Masukkan nomor HP';
   if (phone.length > 20 ||
       !RegExp(r'^\+?[0-9\s-]{9,20}$').hasMatch(phone) ||
       !RegExp(r'[0-9]').hasMatch(phone)) {
-    return 'Masukkan nomor HP yang valid.';
+    return 'Masukkan nomor HP yang valid';
   }
   return null;
 }
 
 String? validateNewPassword(String? value) =>
-    (value?.runes.length ?? 0) < 8 ? 'Gunakan minimal 8 karakter.' : null;
+    (value?.runes.length ?? 0) < 8 ? 'Gunakan minimal 8 karakter' : null;
 
 class AuthFormBody extends StatelessWidget {
   const AuthFormBody({super.key, required this.children});
@@ -128,7 +130,7 @@ class _AuthPasswordFieldState extends State<AuthPasswordField> {
     validator:
         widget.validator ??
         (value) =>
-            value == null || value.isEmpty ? 'Masukkan kata sandi.' : null,
+            value == null || value.isEmpty ? 'Masukkan kata sandi' : null,
     onFieldSubmitted: widget.onSubmitted,
     decoration: InputDecoration(
       labelText: widget.label,

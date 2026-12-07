@@ -67,7 +67,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
   Future<void> _reflect(Registration r) async {
     final saved = await showVgSheet<bool>(context, (_) => _ReflectionSheet(reg: r));
     if (saved != true || !mounted) return;
-    showSnack(context, 'Refleksi partisipasi tersimpan.');
+    showSnack(context, 'Refleksi tersimpan');
     _reload();
   }
 
@@ -87,7 +87,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
           final data = snap.data;
           final List<Widget> children;
           if (loading && data == null) {
-            children = const [VgLoadingBlock(message: 'Memuat jejak dampakmu...')];
+            children = const [VgLoadingBlock(message: 'Memuat riwayat')];
           } else if (!loading && snap.hasError) {
             children = [
               Padding(
@@ -100,15 +100,15 @@ class _HistoryScreenState extends State<HistoryScreen> {
             children = [
               if (loading) ...[const VgRefreshBar(), const SizedBox(height: 12)],
               _ImpactHero(totalActivities: p.totalActivities, totalHours: p.totalHours),
-              const SizedBox(height: 14),
+              const SizedBox(height: 16),
               const VgCallout(
                 tone: VgTone.gold,
                 icon: Icons.wb_sunny_outlined,
-                title: 'SETIAP AKSI BERARTI',
+                title: 'Setiap aksi tercatat',
                 message: 'Setiap aksi yang kamu selesaikan dicatat bersama jam kontribusi, '
                     'catatan dampak dari penyelenggara, dan refleksi pribadimu.',
               ),
-              const SizedBox(height: 22),
+              const SizedBox(height: 24),
               Row(children: [
                 const Expanded(child: Text('Kegiatan yang telah diselesaikan', style: VgText.sectionTitle)),
                 if (p.items.isNotEmpty) Text('${p.items.length} kegiatan', style: VgText.metaLabel),
@@ -117,12 +117,12 @@ class _HistoryScreenState extends State<HistoryScreen> {
               if (p.items.isEmpty)
                 VgEmptyState(
                   icon: Icons.spa_outlined,
-                  title: 'Jejak hijaumu dimulai di sini',
-                  message: 'Kegiatan yang selesai kamu ikuti akan tampil di sini beserta dampak dan refleksimu.',
+                  title: 'Belum ada kegiatan selesai',
+                  message: 'Kegiatan yang selesai kamu ikuti tampil di sini beserta dampak dan refleksimu',
                   action: widget.onExploreTap == null
                       ? null
                       : VgPrimaryCtaButton(
-                          label: 'Cari Aksi Pertama',
+                          label: 'Cari kegiatan pertama',
                           fullWidth: false,
                           onPressed: widget.onExploreTap,
                         ),
@@ -130,7 +130,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
               else
                 for (final r in p.items)
                   Padding(
-                    padding: const EdgeInsets.only(bottom: 14),
+                    padding: const EdgeInsets.only(bottom: 16),
                     child: _HistoryCard(
                       reg: r,
                       onReflect: () => _reflect(r),
@@ -152,87 +152,60 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
 // ---------------------------------------------------------------- impact hero
 
-/// Hero banner with a milestone badge and the two headline impact metrics.
+/// Kepala riwayat: tahap relawan dan dua angka dampak utama.
 class _ImpactHero extends StatelessWidget {
   const _ImpactHero({required this.totalActivities, required this.totalHours});
 
   final int totalActivities;
   final int totalHours;
 
-  /// Purely visual milestone based on completed activities.
-  (String, IconData) get _milestone {
-    if (totalActivities >= 6) return ('Pahlawan Lestari', Icons.workspace_premium_rounded);
-    if (totalActivities >= 3) return ('Penjaga Bumi', Icons.park_rounded);
-    if (totalActivities >= 1) return ('Tunas Hijau', Icons.eco_rounded);
-    return ('Langkah Awal Hijau', Icons.spa_outlined);
+  /// Tahap relawan berdasarkan jumlah kegiatan selesai, hanya sebagai penanda.
+  String get _milestone {
+    if (totalActivities >= 6) return 'Pahlawan Lestari';
+    if (totalActivities >= 3) return 'Penjaga Bumi';
+    if (totalActivities >= 1) return 'Tunas Hijau';
+    return 'Langkah awal';
   }
 
   @override
   Widget build(BuildContext context) {
-    final (title, icon) = _milestone;
     return VgHeroBanner(
-      eyebrow: 'JEJAK DAMPAK RELAWAN',
-      eyebrowIcon: Icons.forest_rounded,
-      title: title,
+      eyebrow: 'Jejak dampak',
+      title: _milestone,
       subtitle: totalActivities == 0
-          ? 'Selesaikan aksi pertamamu dan mulai tumbuhkan jejak hijau.'
-          : 'Terima kasih telah merawat bumi bersama komunitas VoluGreen.',
-      trailing: Container(
-        width: 44,
-        height: 44,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: VgColors.sunlightGold,
-          border: Border.all(color: VgColors.goldSoft, width: 3),
-        ),
-        child: Icon(icon, size: 22, color: VgColors.forest),
+          ? 'Selesaikan kegiatan pertamamu untuk mulai mencatat dampak'
+          : 'Kegiatan selesai dan jam kontribusimu bersama komunitas VoluGreen',
+      bottom: Row(
+        children: [
+          Expanded(child: _MetricTile(value: '$totalActivities', label: 'Kegiatan selesai')),
+          const SizedBox(width: 12),
+          Expanded(child: _MetricTile(value: '$totalHours', label: 'Jam kontribusi')),
+        ],
       ),
-      bottom: Row(children: [
-        Expanded(
-            child: _MetricTile(icon: Icons.eco_rounded, value: '$totalActivities', label: 'Kegiatan selesai')),
-        const SizedBox(width: 10),
-        Expanded(child: _MetricTile(icon: Icons.schedule_rounded, value: '$totalHours', label: 'Jam kontribusi')),
-      ]),
     );
   }
 }
 
-/// Glass metric tile used inside [_ImpactHero].
+/// Angka dampak di dalam [_ImpactHero].
 class _MetricTile extends StatelessWidget {
-  const _MetricTile({required this.icon, required this.value, required this.label});
+  const _MetricTile({required this.value, required this.label});
 
-  final IconData icon;
   final String value;
   final String label;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(color: kControlFill, borderRadius: BorderRadius.circular(12)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(value, style: VgText.metric.copyWith(fontSize: 28)),
+          const SizedBox(height: 4),
+          Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: VgText.metaLabel),
+        ],
       ),
-      child: Row(children: [
-        Container(
-          width: 36,
-          height: 36,
-          decoration: BoxDecoration(shape: BoxShape.circle, color: VgColors.sunlightGold.withValues(alpha: 0.18)),
-          child: Icon(icon, size: 18, color: VgColors.sunlightGold),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(value, style: VgText.metric.copyWith(color: Colors.white)),
-            Text(label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                    fontSize: 11.5, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: 0.72))),
-          ]),
-        ),
-      ]),
     );
   }
 }
@@ -254,29 +227,29 @@ class _HistoryCard extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(child: Text(r.kegiatanNama, style: VgText.cardTitle)),
-          const SizedBox(width: 10),
+          const SizedBox(width: 12),
           VgStatusBadge(status: 'COMPLETED', label: r.statusLabel.isNotEmpty ? r.statusLabel : 'Selesai'),
         ]),
         const SizedBox(height: 8),
-        Wrap(spacing: 14, runSpacing: 6, children: [
+        Wrap(spacing: 16, runSpacing: 8, children: [
           VgMetaItem(icon: Icons.calendar_today_rounded, text: formatDate(r.tanggalMulai)),
           if (r.lokasi.isNotEmpty) VgMetaItem(icon: Icons.place_outlined, text: r.lokasi),
         ]),
         const SizedBox(height: 12),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-          decoration: BoxDecoration(color: VgColors.mintBorder, borderRadius: BorderRadius.circular(999)),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            const Icon(Icons.workspace_premium_rounded, size: 16, color: VgColors.forest),
-            const SizedBox(width: 6),
-            Text('${r.jamKontribusi} jam kontribusi',
-                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: VgColors.forest)),
-          ]),
+        Row(
+          children: [
+            const Icon(Icons.schedule_outlined, size: 16, color: kInkMuted),
+            const SizedBox(width: 8),
+            Text(
+              '${r.jamKontribusi} jam kontribusi',
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: kInk, fontFeatures: kTabular),
+            ),
+          ],
         ),
         if (r.catatanDampak.isNotEmpty) ...[
           const SizedBox(height: 12),
           VgCallout(
-              tone: VgTone.gold, icon: Icons.forest_rounded, title: 'DAMPAK KEGIATAN', message: r.catatanDampak),
+              tone: VgTone.gold, icon: Icons.forest_rounded, title: 'Dampak kegiatan', message: r.catatanDampak),
         ],
         const SizedBox(height: 12),
         if (r.refleksi.isNotEmpty)
@@ -284,40 +257,40 @@ class _HistoryCard extends StatelessWidget {
             accentColor: VgColors.forest,
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const Row(children: [
-                Icon(Icons.format_quote_rounded, size: 18, color: VgColors.forest),
-                SizedBox(width: 6),
-                Text('REFLEKSI PRIBADIMU', style: VgText.metaLabel),
+                Icon(Icons.format_quote_rounded, size: 16, color: kInkMuted),
+                SizedBox(width: 8),
+                Text('Refleksi pribadimu', style: VgText.metaLabel),
               ]),
-              const SizedBox(height: 6),
-              Text(r.refleksi, style: VgText.body.copyWith(fontStyle: FontStyle.italic)),
+              const SizedBox(height: 8),
+              Text(r.refleksi, style: VgText.body),
             ]),
           )
         else
           VgDetailBox(
             tone: VgTone.neutral,
             child: Row(children: [
-              const Icon(Icons.rate_review_outlined, size: 20, color: VgColors.muted),
-              const SizedBox(width: 10),
+              const Icon(Icons.rate_review_outlined, size: 16, color: kInkMuted),
+              const SizedBox(width: 8),
               Expanded(
-                child: Text('Bagaimana pengalamanmu? Abadikan kesan dan pelajaran dari aksi ini.',
-                    style: VgText.meta.copyWith(fontSize: 13.5)),
+                child: Text('Belum ada refleksi untuk kegiatan ini',
+                    style: VgText.meta),
               ),
             ]),
           ),
-        const SizedBox(height: 14),
-        const Divider(height: 1, color: VgColors.line),
+        const SizedBox(height: 16),
+        const Divider(height: 1),
         const SizedBox(height: 12),
         Wrap(spacing: 8, runSpacing: 8, children: [
           if (r.refleksi.isEmpty)
             VgPillButton(
-                label: 'Tulis Refleksi',
+                label: 'Tulis refleksi',
                 icon: Icons.rate_review_outlined,
                 tone: VgPillTone.forest,
                 onPressed: onReflect)
           else
             VgPillButton(
-                label: 'Ubah Refleksi', icon: Icons.edit_outlined, tone: VgPillTone.mint, onPressed: onReflect),
-          VgPillButton(label: 'Lihat Kegiatan', icon: Icons.open_in_new_rounded, onPressed: onActivity),
+                label: 'Ubah refleksi', icon: Icons.edit_outlined, tone: VgPillTone.mint, onPressed: onReflect),
+          VgPillButton(label: 'Lihat kegiatan', icon: Icons.open_in_new_rounded, onPressed: onActivity),
         ]),
       ]),
     );
@@ -392,7 +365,7 @@ class _ReflectionSheetState extends State<_ReflectionSheet> {
     final isNew = widget.reg.refleksi.isEmpty;
     return VgSheetFrame(children: [
       VgSheetHeader(
-        eyebrow: 'JURNAL PARTISIPASI',
+        eyebrow: 'Jurnal partisipasi',
         icon: Icons.auto_stories_outlined,
         title: isNew ? 'Tulis Refleksi Relawan' : 'Perbarui Refleksi Relawan',
         subtitle: widget.reg.kegiatanNama,
@@ -410,17 +383,17 @@ class _ReflectionSheetState extends State<_ReflectionSheet> {
         autofocus: true,
         textCapitalization: TextCapitalization.sentences,
         decoration: vgInputDecoration(
-          hint: 'Ceritakan pengalamanmu, hal yang kamu pelajari, dan dampak yang kamu rasakan...',
+          hint: 'Pengalaman, pelajaran, dan dampak yang kamu rasakan',
           errorText: fieldErr,
         ),
       ),
       if (generalErr != null) ...[
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
         Text(generalErr, style: VgText.meta.copyWith(color: VgColors.danger)),
       ],
       const SizedBox(height: 20),
       VgPrimaryCtaButton(
-        label: 'Simpan Refleksi',
+        label: 'Simpan refleksi',
         icon: Icons.check_rounded,
         busy: _busy,
         onPressed: _busy ? null : _submit,

@@ -264,6 +264,92 @@ class StatTile extends StatelessWidget {
   );
 }
 
+/// Batang bertumpuk per status + legenda jumlah. Hijau untuk yang selesai,
+/// amber untuk yang menunggu, sisanya netral.
+class StatusBreakdown extends StatelessWidget {
+  const StatusBreakdown({super.key, this.title, required this.counts, required this.labels});
+  final String? title;
+  final Map<String, int> counts;
+  final Map<String, String> labels;
+
+  @override
+  Widget build(BuildContext context) {
+    final total = counts.values.fold<int>(0, (a, b) => a + b);
+    final filled = [
+      for (final e in counts.entries)
+        if (e.value > 0) e,
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (title != null) ...[
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                title!,
+                style: const TextStyle(color: kInk, fontSize: 15, fontWeight: FontWeight.w600),
+              ),
+            ),
+            Text(
+              '$total total',
+              style: const TextStyle(color: kInkMuted, fontSize: 12, fontFeatures: kTabular),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        ],
+        ClipRRect(
+          borderRadius: BorderRadius.circular(4),
+          child: SizedBox(
+            height: 8,
+            child: total == 0
+                ? const ColoredBox(color: kRaised, child: SizedBox.expand())
+                : Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final (i, e) in filled.indexed) ...[
+                        if (i > 0) const SizedBox(width: 2),
+                        Expanded(
+                          flex: e.value,
+                          child: ColoredBox(color: statusColor(e.key)),
+                        ),
+                      ],
+                    ],
+                  ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        Wrap(
+          spacing: 16,
+          runSpacing: 8,
+          children: [
+            for (final e in counts.entries)
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  StatusDot(e.key),
+                  const SizedBox(width: 8),
+                  Text(labels[e.key] ?? e.key, style: const TextStyle(color: kInkSecondary, fontSize: 12)),
+                  const SizedBox(width: 4),
+                  Text(
+                    '${e.value}',
+                    style: const TextStyle(
+                      color: kInk,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                      fontFeatures: kTabular,
+                    ),
+                  ),
+                ],
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
 /// Menampilkan galat validasi per-field dari server pada form.
 String? fieldError(ApiException? e, String field) => e?.errors[field]?.first;
 

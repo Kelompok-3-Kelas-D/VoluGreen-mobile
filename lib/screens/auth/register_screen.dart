@@ -104,10 +104,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   String? _validateEmail(String? value) {
     final email = value?.trim() ?? '';
-    if (email.isEmpty) return 'Masukkan email.';
+    if (email.isEmpty) return 'Masukkan email';
     final separator = email.lastIndexOf('@');
     if (separator <= 0 || separator == email.length - 1) {
-      return 'Masukkan alamat email yang valid.';
+      return 'Masukkan alamat email yang valid';
     }
     return null;
   }
@@ -146,7 +146,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 if (_isOrganizer) ...[
                   const SizedBox(height: 12),
                   const Text(
-                    'Admin akan memverifikasi organisasi setelah akun dibuat.',
+                    'Admin akan memverifikasi organisasi setelah akun dibuat',
                   ),
                 ],
                 const SizedBox(height: 20),
@@ -206,7 +206,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         ? null
                         : (value) => setState(() => _organizationType = value),
                     validator: (value) =>
-                        value == null ? 'Pilih jenis organisasi.' : null,
+                        value == null ? 'Pilih jenis organisasi' : null,
                   ),
                   const SizedBox(height: 12),
                   _field(
@@ -232,7 +232,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   enabled: !_busy,
                   isNew: true,
                   validator: (value) => value != _password.text
-                      ? 'Konfirmasi kata sandi belum cocok.'
+                      ? 'Konfirmasi kata sandi belum cocok'
                       : requiredText(value),
                   errorText: fieldError(_error, 'password2'),
                   onSubmitted: (_) => _submit(),
@@ -241,7 +241,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   initialValue: false,
                   validator: (value) => value == true
                       ? null
-                      : 'Setujui Syarat & Ketentuan untuk mendaftar.',
+                      : 'Setujui Syarat & Ketentuan untuk mendaftar',
                   builder: (field) {
                     final error =
                         field.errorText ?? fieldError(_error, 'terms');

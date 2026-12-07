@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/api_client.dart';
-import '../../core/auth_provider.dart';
 import '../../core/models.dart';
 import '../../widgets/common.dart';
 import '../explore/activity_detail_screen.dart';
@@ -151,7 +150,7 @@ class _RegistrationsScreenState extends State<RegistrationsScreen> {
   Future<void> _cancel(Registration reg) async {
     final cancelled = await showVgSheet<bool>(context, (_) => _CancelRegistrationSheet(reg: reg));
     if (cancelled != true || !mounted) return;
-    showSnack(context, 'Pendaftaran berhasil dibatalkan.');
+    showSnack(context, 'Pendaftaran dibatalkan');
     if (_status.isNotEmpty) _refreshSummaryQuietly();
     _reload();
   }
@@ -176,8 +175,6 @@ class _RegistrationsScreenState extends State<RegistrationsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final user = context.watch<AuthProvider>().user;
-    final name = (user?.name.isNotEmpty ?? false) ? user!.name : 'Relawan';
     return RefreshIndicator(
       color: VgColors.forest,
       onRefresh: _reload,
@@ -189,12 +186,12 @@ class _RegistrationsScreenState extends State<RegistrationsScreen> {
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
             children: [
-              _buildHero(name),
+              _buildHero(),
               const SizedBox(height: 16),
               _buildSearchField(),
               const SizedBox(height: 12),
               _buildFilterPills(),
-              const SizedBox(height: 14),
+              const SizedBox(height: 16),
               ..._buildBody(snap, loading),
             ],
           );
@@ -203,23 +200,20 @@ class _RegistrationsScreenState extends State<RegistrationsScreen> {
     );
   }
 
-  Widget _buildHero(String name) {
+  Widget _buildHero() {
     String show(int? v) => v == null ? '–' : '$v';
     final total = _summaryTotal;
     return VgHeroBanner(
-      eyebrow: 'ALUR RELAWAN',
-      title: 'Halo, $name!',
-      subtitle: 'Pantau status konfirmasi, jadwal kegiatan, dan kesiapan aksimu.',
-      trailing: total == null
-          ? null
-          : Text('$total pendaftaran',
-              style: TextStyle(
-                  fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white.withValues(alpha: 0.75))),
-      bottom: VgHeroStatStrip(items: [
-        (show(_summaryPending), 'Menunggu'),
-        (show(_summaryAccepted), 'Diterima'),
-        (show(_summaryCompleted), 'Selesai'),
-      ]),
+      eyebrow: 'Status pendaftaran',
+      title: total == null ? 'Pendaftaranmu' : '$total pendaftaran',
+      subtitle: 'Status konfirmasi dan jadwal kegiatan yang kamu daftari',
+      bottom: VgHeroStatStrip(
+        items: [
+          (show(_summaryPending), 'Menunggu'),
+          (show(_summaryAccepted), 'Diterima'),
+          (show(_summaryCompleted), 'Selesai'),
+        ],
+      ),
     );
   }
 
@@ -228,13 +222,13 @@ class _RegistrationsScreenState extends State<RegistrationsScreen> {
       controller: _searchQuery,
       textInputAction: TextInputAction.search,
       decoration: vgInputDecoration(
-        hint: 'Cari nama kegiatan atau lokasi...',
+        hint: 'Cari kegiatan atau lokasi',
         icon: Icons.search_rounded,
         suffixIcon: _searchQuery.text.isEmpty
             ? null
             : IconButton(
                 tooltip: 'Hapus pencarian',
-                icon: const Icon(Icons.close_rounded, size: 20, color: VgColors.muted),
+                icon: const Icon(Icons.close_rounded, size: 18, color: kInkMuted),
                 onPressed: _searchQuery.clear,
               ),
       ),
@@ -250,32 +244,7 @@ class _RegistrationsScreenState extends State<RegistrationsScreen> {
         separatorBuilder: (_, _) => const SizedBox(width: 8),
         itemBuilder: (context, i) {
           final (code, label) = _filters[i];
-          final selected = _status == code;
-          return Material(
-            color: selected ? VgColors.forest : VgColors.surface,
-            shape: StadiumBorder(side: BorderSide(color: selected ? VgColors.forest : VgColors.line)),
-            child: InkWell(
-              customBorder: const StadiumBorder(),
-              onTap: () => _setStatus(code),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Center(
-                  child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    if (selected) ...[
-                      const Icon(Icons.check_rounded, size: 15, color: Colors.white),
-                      const SizedBox(width: 5),
-                    ],
-                    Text(label,
-                        style: TextStyle(
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w700,
-                          color: selected ? Colors.white : VgColors.inkBody,
-                        )),
-                  ]),
-                ),
-              ),
-            ),
-          );
+          return ChoiceChip(label: Text(label), selected: _status == code, onSelected: (_) => _setStatus(code));
         },
       ),
     );
@@ -285,7 +254,7 @@ class _RegistrationsScreenState extends State<RegistrationsScreen> {
   List<Widget> _buildBody(AsyncSnapshot<List<Registration>> snap, bool loading) {
     final data = snap.data;
     if (loading && data == null) {
-      return const [VgLoadingBlock(message: 'Memuat daftar pendaftaranmu...')];
+      return const [VgLoadingBlock(message: 'Memuat pendaftaran')];
     }
     if (!loading && snap.hasError) {
       return [
@@ -305,9 +274,9 @@ class _RegistrationsScreenState extends State<RegistrationsScreen> {
             ? VgEmptyState(
                 icon: Icons.filter_alt_off_outlined,
                 title: 'Tidak ada pendaftaran yang cocok',
-                message: 'Coba ubah kata kunci pencarian atau pilih status lain.',
+                message: 'Coba kata kunci lain atau pilih status lain',
                 action: VgPillButton(
-                    label: 'Reset Filter',
+                    label: 'Hapus filter',
                     icon: Icons.restart_alt_rounded,
                     tone: VgPillTone.mint,
                     onPressed: _resetFilters),
@@ -315,23 +284,23 @@ class _RegistrationsScreenState extends State<RegistrationsScreen> {
             : VgEmptyState(
                 icon: Icons.assignment_outlined,
                 title: 'Belum ada pendaftaran',
-                message: 'Temukan aksi lingkungan di sekitarmu dan daftar sebagai relawan pertamamu.',
+                message: 'Temukan kegiatan lingkungan di sekitarmu lalu daftar sebagai relawan',
                 action: widget.onExploreTap == null
                     ? null
                     : VgPrimaryCtaButton(
-                        label: 'Jelajahi Kegiatan',
+                        label: 'Jelajahi kegiatan',
                         fullWidth: false,
                         onPressed: widget.onExploreTap,
                       ),
               )
       else ...[
         Padding(
-          padding: const EdgeInsets.only(left: 4, bottom: 10),
+          padding: const EdgeInsets.only(left: 4, bottom: 12),
           child: Text('${items.length} pendaftaran ditampilkan', style: VgText.metaLabel),
         ),
         for (final reg in items)
           Padding(
-            padding: const EdgeInsets.only(bottom: 14),
+            padding: const EdgeInsets.only(bottom: 16),
             child: _RegistrationCard(
               reg: reg,
               onDetail: () => _openDetail(reg),
@@ -370,11 +339,11 @@ class _RegistrationCard extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(child: Text(reg.kegiatanNama, style: VgText.cardTitle)),
-          const SizedBox(width: 10),
+          const SizedBox(width: 12),
           VgStatusBadge(status: reg.status, label: reg.statusLabel),
         ]),
         const SizedBox(height: 8),
-        Wrap(spacing: 14, runSpacing: 6, children: [
+        Wrap(spacing: 16, runSpacing: 8, children: [
           VgMetaItem(icon: Icons.calendar_today_rounded, text: formatDate(reg.tanggalMulai)),
           if (reg.lokasi.isNotEmpty) VgMetaItem(icon: Icons.place_outlined, text: reg.lokasi),
         ]),
@@ -383,12 +352,12 @@ class _RegistrationCard extends StatelessWidget {
         const SizedBox(height: 16),
         VgDetailBox(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('MOTIVASI', style: VgText.metaLabel),
-            const SizedBox(height: 3),
+            const Text('Motivasi', style: VgText.metaLabel),
+            const SizedBox(height: 4),
             Text(reg.motivasi.isEmpty ? '-' : reg.motivasi,
                 maxLines: 2, overflow: TextOverflow.ellipsis, style: VgText.body),
-            const SizedBox(height: 10),
-            Wrap(spacing: 14, runSpacing: 6, children: [
+            const SizedBox(height: 12),
+            Wrap(spacing: 16, runSpacing: 8, children: [
               VgMetaItem(icon: Icons.phone_in_talk_outlined, text: 'Kontak darurat: ${reg.kontakDarurat}'),
               if (reg.jamKontribusi > 0)
                 VgMetaItem(icon: Icons.schedule_rounded, text: '${reg.jamKontribusi} jam kontribusi'),
@@ -396,24 +365,24 @@ class _RegistrationCard extends StatelessWidget {
           ]),
         ),
         if (reg.pesanPenyelenggara.isNotEmpty) ...[
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           VgCallout(
             tone: VgTone.gold,
             icon: Icons.campaign_rounded,
-            title: 'PESAN PENYELENGGARA',
+            title: 'Pesan penyelenggara',
             message: reg.pesanPenyelenggara,
           ),
         ],
         if (reg.alasanPembatalan.isNotEmpty) ...[
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           VgCallout(
             tone: VgTone.neutral,
             icon: Icons.info_outline_rounded,
-            title: 'ALASAN PEMBATALAN',
+            title: 'Alasan pembatalan',
             message: reg.alasanPembatalan,
           ),
         ],
-        const SizedBox(height: 14),
+        const SizedBox(height: 16),
         const Divider(height: 1, color: VgColors.line),
         const SizedBox(height: 12),
         Wrap(spacing: 8, runSpacing: 8, children: [
@@ -470,7 +439,7 @@ class _RegistrationDetailSheetState extends State<_RegistrationDetailSheet> {
       if (mounted) setState(() => _refreshError = e.message);
     } on Object {
       // Keep showing the initial data if the response has an unexpected shape.
-      if (mounted) setState(() => _refreshError = 'Data terbaru belum dapat dimuat.');
+      if (mounted) setState(() => _refreshError = 'Data terbaru belum dapat dimuat');
     } finally {
       if (mounted) setState(() => _refreshing = false);
     }
@@ -484,72 +453,72 @@ class _RegistrationDetailSheetState extends State<_RegistrationDetailSheet> {
     final refreshError = _refreshError;
     return VgSheetFrame(children: [
       VgSheetHeader(
-        eyebrow: 'DETAIL PENDAFTARAN',
+        eyebrow: 'Detail pendaftaran',
         icon: Icons.assignment_outlined,
         title: r.kegiatanNama,
         trailing: VgStatusBadge(status: r.status, label: r.statusLabel),
       ),
-      const SizedBox(height: 10),
-      Wrap(spacing: 14, runSpacing: 6, children: [
+      const SizedBox(height: 12),
+      Wrap(spacing: 16, runSpacing: 8, children: [
         VgMetaItem(icon: Icons.calendar_today_rounded, text: formatDate(r.tanggalMulai)),
         if (r.lokasi.isNotEmpty) VgMetaItem(icon: Icons.place_outlined, text: r.lokasi),
       ]),
-      const SizedBox(height: 14),
-      if (_refreshing) ...[const VgRefreshBar(), const SizedBox(height: 14)],
+      const SizedBox(height: 16),
+      if (_refreshing) ...[const VgRefreshBar(), const SizedBox(height: 16)],
       if (refreshError != null) ...[
         Text(refreshError, style: VgText.meta.copyWith(color: VgColors.danger)),
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
       ],
       VgStatusStepper(status: r.status),
-      const SizedBox(height: 18),
+      const SizedBox(height: 16),
       VgDetailBox(
         padding: const EdgeInsets.all(16),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          VgKeyValue(label: 'MOTIVASI', value: r.motivasi.isEmpty ? '-' : r.motivasi),
+          VgKeyValue(label: 'Motivasi', value: r.motivasi.isEmpty ? '-' : r.motivasi),
           const SizedBox(height: 12),
-          VgKeyValue(label: 'KONTAK DARURAT', value: r.kontakDarurat.isEmpty ? '-' : r.kontakDarurat),
-          const SizedBox(height: 12),
-          VgKeyValue(
-              label: 'PENGALAMAN RELEVAN', value: r.pengalaman.isEmpty ? 'Belum dicantumkan' : r.pengalaman),
+          VgKeyValue(label: 'Kontak darurat', value: r.kontakDarurat.isEmpty ? '-' : r.kontakDarurat),
           const SizedBox(height: 12),
           VgKeyValue(
-              label: 'KEBUTUHAN KHUSUS', value: r.kebutuhanKhusus.isEmpty ? 'Tidak ada' : r.kebutuhanKhusus),
+              label: 'Pengalaman relevan', value: r.pengalaman.isEmpty ? 'Belum dicantumkan' : r.pengalaman),
+          const SizedBox(height: 12),
+          VgKeyValue(
+              label: 'Kebutuhan khusus', value: r.kebutuhanKhusus.isEmpty ? 'Tidak ada' : r.kebutuhanKhusus),
           if (r.jamKontribusi > 0) ...[
             const SizedBox(height: 12),
-            VgKeyValue(label: 'JAM KONTRIBUSI', value: '${r.jamKontribusi} jam'),
+            VgKeyValue(label: 'Jam kontribusi', value: '${r.jamKontribusi} jam'),
           ],
         ]),
       ),
       if (r.pesanPenyelenggara.isNotEmpty) ...[
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
         VgCallout(
             tone: VgTone.gold,
             icon: Icons.campaign_rounded,
-            title: 'PESAN PENYELENGGARA',
+            title: 'Pesan penyelenggara',
             message: r.pesanPenyelenggara),
       ],
       if (r.alasanPembatalan.isNotEmpty) ...[
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
         VgCallout(
             tone: VgTone.neutral,
             icon: Icons.info_outline_rounded,
-            title: 'ALASAN PEMBATALAN',
+            title: 'Alasan pembatalan',
             message: r.alasanPembatalan),
       ],
       if (r.catatanDampak.isNotEmpty) ...[
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
         VgCallout(
-            tone: VgTone.gold, icon: Icons.forest_rounded, title: 'DAMPAK KEGIATAN', message: r.catatanDampak),
+            tone: VgTone.gold, icon: Icons.forest_rounded, title: 'Dampak kegiatan', message: r.catatanDampak),
       ],
       if (r.refleksi.isNotEmpty) ...[
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
         VgCallout(
-            tone: VgTone.mint, icon: Icons.format_quote_rounded, title: 'REFLEKSI PRIBADIMU', message: r.refleksi),
+            tone: VgTone.mint, icon: Icons.format_quote_rounded, title: 'Refleksi pribadimu', message: r.refleksi),
       ],
       const SizedBox(height: 20),
       Wrap(spacing: 8, runSpacing: 8, children: [
         VgPillButton(
-            label: 'Lihat Kegiatan',
+            label: 'Lihat kegiatan',
             icon: Icons.open_in_new_rounded,
             tone: VgPillTone.forest,
             onPressed: () => _pick(_DetailAction.activity)),
@@ -637,19 +606,19 @@ class _CancelRegistrationSheetState extends State<_CancelRegistrationSheet> {
     final generalErr = err == null ? null : (fieldError(err, '__all__') ?? (err.errors.isEmpty ? err.message : null));
     return VgSheetFrame(children: [
       VgSheetHeader(
-        eyebrow: 'KONFIRMASI PEMBATALAN',
+        eyebrow: 'Konfirmasi pembatalan',
         icon: Icons.warning_amber_rounded,
         color: VgColors.danger,
-        title: 'Batalkan Pendaftaran',
+        title: 'Batalkan pendaftaran',
         subtitle: widget.reg.kegiatanNama,
       ),
       const SizedBox(height: 16),
       const VgCallout(
         tone: VgTone.danger,
         icon: Icons.volunteer_activism_outlined,
-        title: 'SEBELUM MEMBATALKAN',
+        title: 'Sebelum membatalkan',
         message: 'Membatalkan pendaftaran akan membuka kembali kuotamu untuk relawan lain. '
-            'Tuliskan alasan yang jelas agar penyelenggara dapat menyesuaikan rencananya.',
+            'Tuliskan alasan yang jelas agar penyelenggara dapat menyesuaikan rencananya',
       ),
       const SizedBox(height: 16),
       VgFieldLabel(
@@ -664,12 +633,12 @@ class _CancelRegistrationSheetState extends State<_CancelRegistrationSheet> {
         autofocus: true,
         textCapitalization: TextCapitalization.sentences,
         decoration: vgInputDecoration(
-          hint: 'Contoh: Ada jadwal kuliah pengganti di waktu yang sama.',
+          hint: 'Contoh: ada jadwal kuliah pengganti di waktu yang sama',
           errorText: fieldErr,
         ),
       ),
       if (generalErr != null) ...[
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
         Text(generalErr, style: VgText.meta.copyWith(color: VgColors.danger)),
       ],
       const SizedBox(height: 20),
@@ -678,7 +647,7 @@ class _CancelRegistrationSheetState extends State<_CancelRegistrationSheet> {
           child: VgPillButton(
               label: 'Kembali', onPressed: _busy ? null : () => Navigator.pop(context, false)),
         ),
-        const SizedBox(width: 10),
+        const SizedBox(width: 12),
         Expanded(
           child: FilledButton.icon(
             onPressed: _busy ? null : _submit,
@@ -687,13 +656,13 @@ class _CancelRegistrationSheetState extends State<_CancelRegistrationSheet> {
               foregroundColor: Colors.white,
               shape: const StadiumBorder(),
               minimumSize: const Size(0, 44),
-              textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
+              textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
             ),
             icon: _busy
                 ? const SizedBox(
                     width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                 : const Icon(Icons.close_rounded, size: 18),
-            label: const Text('Ya, Batalkan'),
+            label: const Text('Ya, batalkan'),
           ),
         ),
       ]),

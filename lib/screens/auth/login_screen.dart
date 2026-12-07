@@ -49,64 +49,13 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return Scaffold(
-      backgroundColor: authBackground,
       body: AutofillGroup(
         child: Form(
           key: _form,
           child: AuthFormBody(
             children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(24),
-                child: DecoratedBox(
-                  decoration: const BoxDecoration(
-                    color: authGreen,
-                    image: DecorationImage(
-                      image: AssetImage('assets/volugreen_auth.jpg'),
-                      fit: BoxFit.cover,
-                      colorFilter: ColorFilter.mode(
-                        Color(0xCC0B3B2E),
-                        BlendMode.srcOver,
-                      ),
-                    ),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 18, 20, 22),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            const CircleAvatar(
-                              radius: 16,
-                              backgroundColor: authYellow,
-                              foregroundColor: authGreen,
-                              child: Icon(Icons.eco_outlined, size: 20),
-                            ),
-                            const SizedBox(width: 8),
-                            Text(
-                              'VoluGreen',
-                              style: theme.textTheme.titleMedium?.copyWith(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 18),
-                        Text(
-                          'Masuk dan lanjutkan aksimu',
-                          style: theme.textTheme.headlineSmall?.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
+              const _ParkHeader(),
               const SizedBox(height: 24),
               TextFormField(
                 controller: _username,
@@ -132,7 +81,6 @@ class _LoginScreenState extends State<LoginScreen> {
               const SizedBox(height: 16),
               AuthFormError(_error, fields: const {'username', 'password'}),
               FilledButton(
-                style: FilledButton.styleFrom(backgroundColor: authGreen),
                 onPressed: _busy ? null : _submit,
                 child: Text(_busy ? 'Sedang masuk…' : 'Masuk'),
               ),
@@ -147,9 +95,11 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                 child: const Text('Belum punya akun? Daftar'),
               ),
+              const SizedBox(height: 8),
               const Divider(),
+              const SizedBox(height: 8),
               TextButton.icon(
-                icon: const Icon(Icons.travel_explore),
+                icon: const Icon(Icons.travel_explore, size: 18),
                 onPressed: _busy
                     ? null
                     : () => Navigator.push(
@@ -173,4 +123,58 @@ class _LoginScreenState extends State<LoginScreen> {
       ),
     );
   }
+}
+
+/// Foto taman di kepala layar masuk. Merek dan judul diletakkan di area
+/// langit yang tenang, dengan selubung putih tipis agar teks tetap terbaca.
+class _ParkHeader extends StatelessWidget {
+  const _ParkHeader();
+
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: BorderRadius.circular(24),
+    child: SizedBox(
+      height: 240,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset('assets/volugreen_auth.jpg', fit: BoxFit.cover, alignment: const Alignment(0, -0.6)),
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                stops: [0, .55],
+                colors: [Color(0xCCFFFFFF), Color(0x00FFFFFF)],
+              ),
+            ),
+          ),
+          const Padding(
+            padding: EdgeInsets.fromLTRB(20, 24, 20, 0),
+            child: Column(
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.eco, size: 24, color: kGreen),
+                    SizedBox(width: 8),
+                    Text(
+                      'VoluGreen',
+                      style: TextStyle(color: kInk, fontSize: 24, fontWeight: FontWeight.w600, letterSpacing: -0.6),
+                    ),
+                  ],
+                ),
+                SizedBox(height: 8),
+                Text(
+                  'Temukan dan ikuti kegiatan relawan untuk lingkungan',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: kInkSecondary, fontSize: 14, fontWeight: FontWeight.w500),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }

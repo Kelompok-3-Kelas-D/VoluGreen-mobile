@@ -7,7 +7,7 @@ import '../core/models.dart';
 import '../widgets/common.dart';
 import 'admin/report_form_screen.dart';
 import 'auth/auth_form.dart';
-import 'explore/explore_screen.dart';
+import 'explore/bookmarks_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -55,65 +55,45 @@ class _ProfileScreenState extends State<ProfileScreen> {
         padding: const EdgeInsets.all(16),
         physics: const AlwaysScrollableScrollPhysics(),
         children: [
-          Card(
-            color: authGreen,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(24),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                children: [
-                  CircleAvatar(
-                    radius: 28,
-                    backgroundColor: authYellow,
-                    foregroundColor: authGreen,
-                    child: Text(
-                      name.characters.first.toUpperCase(),
-                      style: theme.textTheme.headlineSmall?.copyWith(
-                        color: authGreen,
-                      ),
-                    ),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Column(
+              children: [
+                CircleAvatar(
+                  radius: 32,
+                  backgroundColor: kRaised,
+                  foregroundColor: kInkSecondary,
+                  child: Text(
+                    name.characters.first.toUpperCase(),
+                    style: theme.textTheme.headlineSmall?.copyWith(color: kInkSecondary),
                   ),
-                  const SizedBox(height: 12),
-                  Text(
-                    name,
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      color: Colors.white,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    user.email.isEmpty ? user.username : user.email,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(color: Colors.white),
-                  ),
-                  const SizedBox(height: 12),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    alignment: WrapAlignment.center,
-                    children: [
-                      Chip(label: Text(role), backgroundColor: Colors.white),
-                      if (user.isOrganizer && organizationStatus != null)
-                        Chip(
-                          avatar: const Icon(
-                            Icons.verified_user_outlined,
-                            size: 16,
-                          ),
-                          label: Text(switch (organizationStatus) {
-                            'pending' => 'Menunggu verifikasi',
-                            'verified' => 'Terverifikasi',
-                            'rejected' => 'Ditolak',
-                            _ => organizationStatus,
-                          }),
-                          backgroundColor: const Color(0xFFFBE9A0),
-                        ),
-                    ],
-                  ),
-                ],
-              ),
+                ),
+                const SizedBox(height: 12),
+                Text(name, textAlign: TextAlign.center, style: theme.textTheme.titleLarge),
+                const SizedBox(height: 4),
+                Text(
+                  user.email.isEmpty ? user.username : user.email,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: kInkMuted),
+                ),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 16,
+                  runSpacing: 8,
+                  alignment: WrapAlignment.center,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(role, style: const TextStyle(color: kInkSecondary, fontWeight: FontWeight.w500)),
+                    if (user.isOrganizer && organizationStatus != null)
+                      StatusChip(organizationStatus, switch (organizationStatus) {
+                        'pending' => 'Menunggu verifikasi',
+                        'verified' => 'Terverifikasi',
+                        'rejected' => 'Ditolak',
+                        _ => organizationStatus,
+                      }),
+                  ],
+                ),
+              ],
             ),
           ),
           const SizedBox(height: 12),
@@ -248,7 +228,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         },
       });
       if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
-      showSnack(context, 'Perubahan profil tersimpan.');
+      showSnack(context, 'Perubahan profil tersimpan');
       Navigator.pop(context);
     } on ApiException catch (error) {
       if (mounted) setState(() => _error = error);
@@ -331,7 +311,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       ? null
                       : (value) => setState(() => _organizationType = value),
                   validator: (value) =>
-                      value == null ? 'Pilih jenis organisasi.' : null,
+                      value == null ? 'Pilih jenis organisasi' : null,
                 ),
                 const SizedBox(height: 12),
                 _field(
@@ -342,7 +322,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   lines: 3,
                 ),
                 const Text(
-                  'Perubahan data organisasi perlu diverifikasi ulang oleh admin.',
+                  'Perubahan data organisasi perlu diverifikasi ulang oleh admin',
                 ),
                 const SizedBox(height: 12),
               ],
@@ -406,7 +386,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
         _confirmation.text,
       );
       if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
-      showSnack(context, 'Kata sandi diperbarui.');
+      showSnack(context, 'Kata sandi diperbarui');
       Navigator.pop(context);
     } on ApiException catch (error) {
       if (mounted) setState(() => _error = error);
@@ -447,7 +427,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                 enabled: !_busy,
                 isNew: true,
                 validator: (value) => value != _new.text
-                    ? 'Konfirmasi kata sandi belum cocok.'
+                    ? 'Konfirmasi kata sandi belum cocok'
                     : requiredText(value),
                 errorText: fieldError(_error, 'new_password2'),
                 onSubmitted: (_) => _save(),
@@ -471,22 +451,4 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
       ),
     ),
   );
-}
-
-class BookmarksScreen extends StatelessWidget {
-  const BookmarksScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Arsip kegiatan')),
-        body: AsyncListView<Activity>(
-          load: () async => [
-            for (final a in await context.read<ApiClient>().get('bookmarks/') as List)
-              Activity.fromJson(a as Map<String, dynamic>)
-          ],
-          emptyText: 'Belum ada kegiatan yang diarsipkan.',
-          itemBuilder: (context, a, reload) =>
-              ActivityCard(activity: a, guest: false, onReturn: reload),
-        ),
-      );
 }

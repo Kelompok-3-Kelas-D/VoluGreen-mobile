@@ -328,10 +328,10 @@ class ActivityCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = activity;
-    return Card(
+    return AppCard(
       margin: const EdgeInsets.only(bottom: 12),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
-        borderRadius: BorderRadius.circular(14),
         onTap: () async {
           await Navigator.push(
             context,
@@ -342,7 +342,7 @@ class ActivityCard extends StatelessWidget {
           onReturn?.call();
         },
         child: Padding(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -360,21 +360,21 @@ class ActivityCard extends StatelessWidget {
               const SizedBox(height: 4),
               Text(
                 a.penyelenggara,
-                style: TextStyle(color: Theme.of(context).hintColor),
+                style: const TextStyle(color: kInkSecondary),
               ),
               const SizedBox(height: 8),
               Row(
                 children: [
-                  const Icon(Icons.event, size: 16),
-                  const SizedBox(width: 6),
+                  const Icon(Icons.event_outlined, size: 16, color: kInkMuted),
+                  const SizedBox(width: 8),
                   Expanded(child: Text(formatDate(a.tanggalMulai))),
                 ],
               ),
-              const SizedBox(height: 2),
+              const SizedBox(height: 4),
               Row(
                 children: [
-                  const Icon(Icons.place, size: 16),
-                  const SizedBox(width: 6),
+                  const Icon(Icons.place_outlined, size: 16, color: kInkMuted),
+                  const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       [
@@ -387,19 +387,16 @@ class ActivityCard extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Wrap(
-                spacing: 8,
+                spacing: 12,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Chip(
                     label: Text(a.kategori),
                     visualDensity: VisualDensity.compact,
                   ),
-                  Chip(
-                    label: Text(
-                      a.sudahLewat
-                          ? 'Sudah berlalu'
-                          : 'Sisa ${a.sisaKuota}/${a.kuota}',
-                    ),
-                    visualDensity: VisualDensity.compact,
+                  Text(
+                    a.sudahLewat ? 'Sudah berlalu' : 'Sisa ${a.sisaKuota} dari ${a.kuota} kuota',
+                    style: const TextStyle(color: kInkMuted, fontSize: 13, fontFeatures: kTabular),
                   ),
                 ],
               ),
@@ -507,14 +504,14 @@ class _EmptyExploreState extends StatelessWidget {
               const SizedBox(height: 12),
               Text(
                 map
-                    ? 'Belum ada kegiatan yang bisa ditampilkan di peta.'
-                    : 'Tidak ada kegiatan yang cocok dengan filter.',
+                    ? 'Belum ada kegiatan yang bisa ditampilkan di peta'
+                    : 'Tidak ada kegiatan yang cocok dengan filter',
                 textAlign: TextAlign.center,
               ),
               if (map) ...[
                 const SizedBox(height: 8),
                 Text(
-                  'Coba ubah filter tanggal, kota, kategori, atau kata kunci.',
+                  'Coba ubah filter tanggal, kota, kategori, atau kata kunci',
                   textAlign: TextAlign.center,
                   style: TextStyle(color: Theme.of(context).hintColor),
                 ),
