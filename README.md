@@ -73,8 +73,9 @@ Tes: `test/admin/` (model, service dengan backend tiruan, widget). Tes live ke s
 
 ## ✨ Pengalaman aplikasi
 
-- **Layar pembuka**: setiap aplikasi dibuka, logo dan slogan VoluGreen tampil di atas foto pepohonan selama sesi dipulihkan, lalu masuk ke layar sesuai peran.
-- **Identitas visual sama dengan situs web**: hijau hutan, aksen kuning matahari, font Plus Jakarta Sans, dan foto pepohonan. Kerangka bergaya iOS: judul besar, kartu putih berkelompok, ikon kaca, dan tab bar kaca mengambang di bawah untuk semua peran.
+- **Layar pembuka**: setiap aplikasi dibuka, logo dan wordmark VoluGreen tampil di latar mint selama sesi dipulihkan, lalu masuk ke layar sesuai peran.
+- **Gaya visual**: halaman terang bernuansa mint, kartu putih melayang, judul tebal Plus Jakarta Sans dengan satu kata berwarna hijau, panel sorotan hijau daun, dan tab bar putih mengambang di bawah. Tab aktif melebar menjadi kapsul hijau hutan berisi ikon dan namanya.
+- **Sampul kegiatan**: setiap kegiatan punya ilustrasi sesuai kategorinya (bersih pantai dan sungai, mangrove, pengelolaan sampah, pertanian perkotaan, konservasi, edukasi). Ilustrasi ini dipakai di kartu Jelajah, di detail kegiatan, dan sebagai latar judul kegiatan di halaman penyelenggara. Semua ilustrasi digambar sendiri untuk proyek ini, ada di `assets/activities/`.
 - **Fitur perangkat (hardware)**:
   - GPS: tombol **Terdekat** di Jelajah meminta izin lokasi, mengurutkan kegiatan dari yang paling dekat, menampilkan jaraknya, dan menandai posisimu di peta. Jarak dihitung di perangkat dan lokasi tidak dikirim ke server.
   - Getaran (haptic): umpan balik saat berpindah tab, saat lokasi ditemukan, dan saat aksi berhasil disimpan.

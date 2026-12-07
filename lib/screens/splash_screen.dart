@@ -39,54 +39,66 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
     super.dispose();
   }
 
-  Animation<double> _step(double from, double to) =>
-      CurvedAnimation(parent: _c, curve: Interval(from, to, curve: kEase));
+  Animation<double> _step(double from, double to) => CurvedAnimation(
+    parent: _c,
+    curve: Interval(from, to, curve: kEase),
+  );
 
   @override
   Widget build(BuildContext context) {
     final mark = _step(0, .45);
     final words = _step(.2, .65);
     return Scaffold(
-      backgroundColor: kForest,
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          const ForestBackdrop(strength: .86),
-          SafeArea(
+      backgroundColor: kPage,
+      body: SizedBox.expand(
+        child: DecoratedBox(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0xFFE3F1E1), kPage, Color(0xFFFFF6E0)],
+              stops: [0, .55, 1],
+            ),
+          ),
+          child: SafeArea(
             child: Column(
               children: [
                 const Spacer(flex: 5),
+                FadeTransition(opacity: words, child: const EyebrowPill('Aksi lingkungan bersama')),
+                const SizedBox(height: 24),
                 ScaleTransition(
                   scale: Tween(begin: .8, end: 1.0).animate(mark),
                   child: FadeTransition(opacity: mark, child: const BrandMark(size: 88)),
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: 20),
                 FadeTransition(
                   opacity: words,
                   child: SlideTransition(
                     position: Tween(begin: const Offset(0, .3), end: Offset.zero).animate(words),
                     child: const Column(
                       children: [
-                        Text(
-                          'VoluGreen',
+                        Text.rich(
+                          TextSpan(
+                            text: 'VoluGreen',
+                            children: [
+                              TextSpan(
+                                text: '.',
+                                style: TextStyle(color: kSun),
+                              ),
+                            ],
+                          ),
                           style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 34,
+                            color: Color(0xFF14211A),
+                            fontSize: 44,
                             fontWeight: FontWeight.w800,
-                            letterSpacing: -1.2,
+                            letterSpacing: -2,
                           ),
                         ),
                         SizedBox(height: 8),
-                        Text.rich(
-                          TextSpan(
-                            text: 'Aksi kecil hari ini, ',
-                            children: [
-                              TextSpan(text: 'bumi lebih hijau', style: TextStyle(color: kSun)),
-                              TextSpan(text: ' esok'),
-                            ],
-                          ),
+                        Text(
+                          'Aksi kecil hari ini, bumi lebih hijau esok',
                           textAlign: TextAlign.center,
-                          style: TextStyle(color: kOnForestMuted, fontSize: 15, fontWeight: FontWeight.w500),
+                          style: TextStyle(color: kInkSecondary, fontSize: 15, fontWeight: FontWeight.w500),
                         ),
                       ],
                     ),
@@ -99,15 +111,46 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                     padding: EdgeInsets.only(bottom: 24),
                     child: Text(
                       'Kelompok 3 Kelas D · PBP 2026',
-                      style: TextStyle(color: Color(0x80FFFFFF), fontSize: 12, fontWeight: FontWeight.w500),
+                      style: TextStyle(color: kInkMuted, fontSize: 12, fontWeight: FontWeight.w500),
                     ),
                   ),
                 ),
               ],
             ),
           ),
-        ],
+        ),
       ),
     );
   }
+}
+
+/// Kapsul putih kecil dengan titik hijau, penanda konteks di atas judul.
+class EyebrowPill extends StatelessWidget {
+  const EyebrowPill(this.label);
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(20),
+      boxShadow: const [BoxShadow(color: Color(0x141B4332), blurRadius: 16, offset: Offset(0, 4))],
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 6,
+          height: 6,
+          decoration: const BoxDecoration(shape: BoxShape.circle, color: kLeaf),
+        ),
+        const SizedBox(width: 8),
+        Text(
+          label,
+          style: const TextStyle(color: kLeaf, fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: .2),
+        ),
+      ],
+    ),
+  );
 }

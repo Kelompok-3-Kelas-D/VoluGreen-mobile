@@ -122,14 +122,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
               child: Column(
                 children: [
                   ListTile(
-                    leading: const GlassIcon(Icons.phone_outlined, color: Color(0xFF2F9E6E), size: 32),
+                    leading: const GlassIcon(Icons.phone_outlined, size: 32),
                     title: const Text('Nomor HP'),
                     subtitle: Text(
                       user.phone.isEmpty ? 'Belum diisi' : user.phone,
                     ),
                   ),
                   ListTile(
-                    leading: const GlassIcon(Icons.place_outlined, color: Color(0xFFE0793C), size: 32),
+                    leading: const GlassIcon(Icons.place_outlined, size: 32),
                     title: const Text('Kota'),
                     subtitle: Text(
                       user.city.isEmpty ? 'Belum diisi' : user.city,
@@ -137,19 +137,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                   if (user.isOrganizer && organizationType != null)
                     ListTile(
-                      leading: const GlassIcon(Icons.groups_outlined, color: Color(0xFF3C7BD9), size: 32),
+                      leading: const GlassIcon(Icons.groups_outlined, size: 32),
                       title: const Text('Jenis organisasi'),
                       subtitle: Text(organizationType),
                     ),
                   if (user.isOrganizer &&
                       user.organizationDescription.isNotEmpty)
                     ListTile(
-                      leading: const GlassIcon(Icons.description_outlined, color: Color(0xFF7A6AD8), size: 32),
+                      leading: const GlassIcon(Icons.description_outlined, size: 32),
                       title: const Text('Tentang organisasi'),
                       subtitle: Text(user.organizationDescription),
                     ),
                   ListTile(
-                    leading: const GlassIcon(Icons.edit_outlined, color: Color(0xFF17694A), size: 32),
+                    leading: const GlassIcon(Icons.edit_outlined, size: 32),
                     title: const Text('Ubah profil'),
                     trailing: const Icon(Icons.chevron_right),
                     enabled: !_loggingOut,
@@ -162,7 +162,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             child: Column(
               children: [
                 ListTile(
-                  leading: const GlassIcon(Icons.lock_outline, color: Color(0xFF5B6B63), size: 32),
+                  leading: const GlassIcon(Icons.lock_outline, size: 32),
                   title: const Text('Ganti kata sandi'),
                   trailing: const Icon(Icons.chevron_right),
                   enabled: !_loggingOut,
@@ -170,21 +170,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 if (user.isVolunteer)
                   ListTile(
-                    leading: const GlassIcon(Icons.bookmark_outline, color: Color(0xFFD9A21E), size: 32),
+                    leading: const GlassIcon(Icons.bookmark_outline, size: 32),
                     title: const Text('Arsip kegiatan'),
                     trailing: const Icon(Icons.chevron_right),
                     enabled: !_loggingOut,
                     onTap: () => _open(const BookmarksScreen()),
                   ),
                 ListTile(
-                  leading: const GlassIcon(Icons.flag_outlined, color: Color(0xFFD9483B), size: 32),
+                  leading: const GlassIcon(Icons.flag_outlined, size: 32),
                   title: const Text('Laporkan masalah'),
                   trailing: const Icon(Icons.chevron_right),
                   enabled: !_loggingOut,
                   onTap: () => _open(const ReportFormScreen()),
                 ),
                 ListTile(
-                  leading: const GlassIcon(Icons.shield_outlined, color: Color(0xFF0F3D2C), size: 32),
+                  leading: const GlassIcon(Icons.shield_outlined, size: 32),
                   title: const Text('Kebijakan privasi'),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => _open(const PrivacyScreen()),

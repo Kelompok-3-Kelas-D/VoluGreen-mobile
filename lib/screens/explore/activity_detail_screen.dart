@@ -93,17 +93,35 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
           body: ListView(
             padding: const EdgeInsets.all(16),
             children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(24),
+                child: ActivityCover(
+                  kategori: a.kategori,
+                  id: a.id,
+                  height: 200,
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Align(
+                      alignment: Alignment.bottomLeft,
+                      child: Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          CoverPill(a.kategori, icon: Icons.eco_rounded, color: kForest),
+                          CoverPill(
+                            a.sudahLewat ? 'Sudah berlalu' : 'Sisa kuota ${a.sisaKuota}/${a.kuota}',
+                            icon: Icons.groups_rounded,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
               Text(a.nama, style: Theme.of(context).textTheme.headlineSmall),
               const SizedBox(height: 4),
-              Text('oleh ${a.penyelenggara}'),
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 8,
-                children: [
-                  Chip(label: Text(a.kategori)),
-                  Chip(label: Text(a.sudahLewat ? 'Sudah berlalu' : 'Sisa kuota ${a.sisaKuota}/${a.kuota}')),
-                ],
-              ),
+              Text('oleh ${a.penyelenggara}', style: const TextStyle(color: kInkMuted)),
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.event),

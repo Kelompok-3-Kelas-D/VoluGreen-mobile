@@ -67,6 +67,7 @@ flutter:
   assets:
     - assets/volugreen_auth.jpg
     - assets/brand/volugreen_icon.png
+    - assets/activities/
 
   # Plus Jakarta Sans (SIL Open Font License, lihat assets/fonts/OFL.txt)
   fonts:

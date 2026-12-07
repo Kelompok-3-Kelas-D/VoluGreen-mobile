@@ -72,7 +72,7 @@ void main() {
     await pump(tester, const AdminShell(), wrapScaffold: false);
     await tester.pumpAndSettle();
     final nav = find.byType(GlassTabBar);
-    expect(find.descendant(of: nav, matching: find.text('Moderasi')), findsOneWidget);
+    expect(find.descendant(of: nav, matching: find.byKey(const ValueKey('tab-Moderasi'))), findsOneWidget);
     expect(find.descendant(of: nav, matching: find.text('2')), findsWidgets); // badge kegiatan menunggu
     // Kategori dibuka dari kartu ringkasan sebagai halaman tersendiri.
     await tester.tap(find.text('Kategori aktif'));

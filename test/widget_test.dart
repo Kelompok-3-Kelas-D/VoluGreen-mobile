@@ -9,7 +9,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:volugreen_mobile/core/api_client.dart';
 import 'package:volugreen_mobile/core/auth_provider.dart';
 import 'package:volugreen_mobile/main.dart';
-import 'package:volugreen_mobile/widgets/surfaces.dart';
 
 void main() {
   /// Memompa aplikasi lalu menunggu layar pembuka selesai.
@@ -41,6 +40,8 @@ void main() {
     addTearDown(tester.view.reset);
     final auth = AuthProvider(ApiClient())..ready = true;
     await pumpApp(tester, auth);
+    await tester.ensureVisible(find.text('Belum punya akun? Daftar'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Belum punya akun? Daftar'));
     await tester.pumpAndSettle();
 
@@ -126,7 +127,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Dashboard penyelenggara'), findsOneWidget);
 
-    await tester.tap(find.descendant(of: find.byType(GlassTabBar), matching: find.text('Profil')));
+    await tester.tap(find.byKey(const ValueKey('tab-Profil')));
     await tester.pumpAndSettle();
     expect(find.text('Menunggu verifikasi'), findsOneWidget);
     final editProfile = find.text('Ubah profil');

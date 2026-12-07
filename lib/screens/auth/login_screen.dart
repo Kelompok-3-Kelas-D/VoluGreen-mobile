@@ -7,7 +7,7 @@ import '../../core/google_auth.dart';
 import '../../widgets/common.dart';
 import '../explore/explore_screen.dart';
 import '../privacy_screen.dart';
-import '../splash_screen.dart';
+import '../splash_screen.dart' show BrandMark, EyebrowPill;
 import 'auth_form.dart';
 import 'register_screen.dart';
 
@@ -64,10 +64,7 @@ class _LoginScreenState extends State<LoginScreen> {
     FocusScope.of(context).unfocus();
     setState(() => _busy = true);
     try {
-      await context.read<AuthProvider>().login(
-        _username.text.trim(),
-        _password.text,
-      );
+      await context.read<AuthProvider>().login(_username.text.trim(), _password.text);
     } on ApiException catch (error) {
       if (mounted) setState(() => _error = error);
     } finally {
@@ -77,219 +74,190 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final media = MediaQuery.of(context);
     return Scaffold(
       backgroundColor: kPage,
-      body: Stack(
-        children: [
-          SingleChildScrollView(
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: media.size.height),
-              child: Column(
-                children: [
-                  Stack(
-                    children: [
-                      const Positioned.fill(child: ForestBackdrop(strength: .8)),
-                      _CoverHeader(topInset: media.padding.top),
-                    ],
-                  ),
-                  Transform.translate(
-                    offset: const Offset(0, -32),
-                    child: Align(
-                    alignment: Alignment.topCenter,
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 520),
-                      child: _FormSheet(
-                        bottomInset: media.padding.bottom,
-                        child: AutofillGroup(
-                          child: Form(
-                            key: _form,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                const Text(
-                                  'Masuk ke akunmu',
-                                  style: TextStyle(
-                                    fontSize: 22,
-                                    fontWeight: FontWeight.w800,
-                                    letterSpacing: -.6,
-                                    color: kInk,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                const Text(
-                                  'Relawan, penyelenggara, dan admin memakai akun yang sama dengan situs web',
-                                  style: TextStyle(color: kInkSecondary, fontSize: 13, height: 1.4),
-                                ),
-                                const SizedBox(height: 20),
-                                TextFormField(
-                                  controller: _username,
-                                  enabled: !_busy,
-                                  autofillHints: const [AutofillHints.username],
-                                  autocorrect: false,
-                                  keyboardType: TextInputType.emailAddress,
-                                  textInputAction: TextInputAction.next,
-                                  validator: requiredText,
-                                  decoration: InputDecoration(
-                                    labelText: 'Email atau username',
-                                    prefixIcon: const Icon(Icons.alternate_email_rounded, size: 20),
-                                    errorText: fieldError(_error, 'username'),
-                                  ),
-                                ),
-                                const SizedBox(height: 12),
-                                AuthPasswordField(
-                                  controller: _password,
-                                  label: 'Kata sandi',
-                                  enabled: !_busy,
-                                  errorText: fieldError(_error, 'password'),
-                                  onSubmitted: (_) => _submit(),
-                                ),
-                                const SizedBox(height: 16),
-                                AuthFormError(_error, fields: const {'username', 'password'}),
-                                FilledButton(
-                                  onPressed: _busy ? null : _submit,
-                                  child: Text(_busy ? 'Sedang masuk…' : 'Masuk'),
-                                ),
-                                if (GoogleAuth.available) ...[
-                                  const SizedBox(height: 12),
-                                  OutlinedButton.icon(
-                                    onPressed: _busy ? null : _google,
-                                    icon: const _GoogleG(),
-                                    label: const Text('Lanjutkan dengan Google'),
-                                  ),
-                                ],
-                                const SizedBox(height: 8),
-                                TextButton(
-                                  onPressed: _busy
-                                      ? null
-                                      : () => Navigator.push(
-                                          context,
-                                          MaterialPageRoute(builder: (_) => const RegisterScreen()),
-                                        ),
-                                  child: const Text('Belum punya akun? Daftar'),
-                                ),
-                                const SizedBox(height: 8),
-                                _GuestTile(onTap: _busy ? null : _openGuest),
-                                const SizedBox(height: 16),
-                                Center(
-                                  child: TextButton(
-                                    style: TextButton.styleFrom(
-                                      foregroundColor: kInkMuted,
-                                      textStyle: const TextStyle(
-                                        fontFamily: 'PlusJakartaSans',
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                    onPressed: () => Navigator.push(
-                                      context,
-                                      MaterialPageRoute(builder: (_) => const PrivacyScreen()),
-                                    ),
-                                    child: const Text('Kebijakan privasi'),
-                                  ),
-                                ),
-                              ],
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 520),
+            child: ListView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+              children: [
+                const Row(
+                  children: [
+                    BrandMark(size: 36),
+                    SizedBox(width: 10),
+                    Text(
+                      'VoluGreen',
+                      style: TextStyle(color: kInk, fontSize: 18, fontWeight: FontWeight.w800, letterSpacing: -.5),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 28),
+                const Align(alignment: Alignment.centerLeft, child: EyebrowPill('Ayo jaga lingkungan')),
+                const SizedBox(height: 16),
+                const HeadlineText('Aksi kecil,\nbumi lebih ', 'hijau', size: 38),
+                const SizedBox(height: 12),
+                const Text(
+                  'Temukan aksi bersih lingkungan, urban farming, dan penanaman pohon dari komunitas di kotamu',
+                  style: TextStyle(color: kInkSecondary, fontSize: 14, height: 1.5),
+                ),
+                const SizedBox(height: 20),
+                const _PhotoStrip(),
+                const SizedBox(height: 20),
+                AppCard(
+                  margin: EdgeInsets.zero,
+                  radius: 28,
+                  child: Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: AutofillGroup(
+                      child: Form(
+                        key: _form,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            const Text(
+                              'Masuk ke akunmu',
+                              style: TextStyle(
+                                fontSize: 22,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: -.6,
+                                color: kInk,
+                              ),
                             ),
-                          ),
+                            const SizedBox(height: 4),
+                            const Text(
+                              'Relawan, penyelenggara, dan admin memakai akun yang sama dengan situs web',
+                              style: TextStyle(color: kInkSecondary, fontSize: 13, height: 1.4),
+                            ),
+                            const SizedBox(height: 20),
+                            TextFormField(
+                              controller: _username,
+                              enabled: !_busy,
+                              autofillHints: const [AutofillHints.username],
+                              autocorrect: false,
+                              keyboardType: TextInputType.emailAddress,
+                              textInputAction: TextInputAction.next,
+                              validator: requiredText,
+                              decoration: InputDecoration(
+                                labelText: 'Email atau username',
+                                prefixIcon: const Icon(Icons.alternate_email_rounded, size: 20),
+                                errorText: fieldError(_error, 'username'),
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            AuthPasswordField(
+                              controller: _password,
+                              label: 'Kata sandi',
+                              enabled: !_busy,
+                              errorText: fieldError(_error, 'password'),
+                              onSubmitted: (_) => _submit(),
+                            ),
+                            const SizedBox(height: 16),
+                            AuthFormError(_error, fields: const {'username', 'password'}),
+                            ArrowPillButton(
+                              onPressed: _busy ? null : _submit,
+                              label: _busy ? 'Sedang masuk…' : 'Masuk',
+                            ),
+                            if (GoogleAuth.available) ...[
+                              const SizedBox(height: 12),
+                              OutlinedButton.icon(
+                                onPressed: _busy ? null : _google,
+                                icon: const _GoogleG(),
+                                label: const Text('Lanjutkan dengan Google'),
+                              ),
+                            ],
+                            const SizedBox(height: 8),
+                            TextButton(
+                              onPressed: _busy
+                                  ? null
+                                  : () => Navigator.push(
+                                      context,
+                                      MaterialPageRoute(builder: (_) => const RegisterScreen()),
+                                    ),
+                              child: const Text('Belum punya akun? Daftar'),
+                            ),
+                          ],
                         ),
                       ),
                     ),
                   ),
+                ),
+                const SizedBox(height: 16),
+                _GuestTile(onTap: _busy ? null : _openGuest),
+                const SizedBox(height: 8),
+                Center(
+                  child: TextButton(
+                    style: TextButton.styleFrom(
+                      foregroundColor: kInkMuted,
+                      textStyle: const TextStyle(
+                        fontFamily: 'PlusJakartaSans',
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PrivacyScreen())),
+                    child: const Text('Kebijakan privasi'),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
-        ],
+        ),
       ),
     );
   }
 }
 
-/// Sampul seperti situs web: merek, slogan dengan aksen kuning, di atas foto pepohonan.
-class _CoverHeader extends StatelessWidget {
-  const _CoverHeader({required this.topInset});
-  final double topInset;
+/// Foto pepohonan dalam kartu membulat, dengan tiga ilustrasi kategori
+/// sebagai pratinjau jenis kegiatan.
+class _PhotoStrip extends StatelessWidget {
+  const _PhotoStrip();
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.fromLTRB(24, topInset + 24, 24, 64),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+  Widget build(BuildContext context) => SizedBox(
+    height: 156,
+    child: Row(
       children: [
-        const Row(
-          children: [
-            BrandMark(size: 40),
-            SizedBox(width: 12),
-            Text(
-              'VoluGreen',
-              style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: -.6),
+        Expanded(
+          flex: 3,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(24),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Image.asset('assets/volugreen_auth.jpg', fit: BoxFit.cover, excludeFromSemantics: true),
+                const Align(
+                  alignment: Alignment.bottomLeft,
+                  child: Padding(
+                    padding: EdgeInsets.all(10),
+                    child: CoverPill('Kegiatan di kotamu', icon: Icons.eco_rounded, color: kForest),
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
-        const SizedBox(height: 32),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          decoration: BoxDecoration(
-            color: kGlassOnForest,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: const Color(0x26FFFFFF)),
           ),
-          child: const Row(
-            mainAxisSize: MainAxisSize.min,
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          flex: 2,
+          child: Column(
             children: [
-              Icon(Icons.spa_outlined, size: 14, color: kSun),
-              SizedBox(width: 6),
-              Text(
-                'Ayo jaga lingkungan',
-                style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
-              ),
+              for (final (i, k) in const ['Penanaman Mangrove', 'Pertanian Perkotaan'].indexed) ...[
+                if (i > 0) const SizedBox(height: 10),
+                Expanded(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(20),
+                    child: ActivityCover(kategori: k, id: i, height: double.infinity),
+                  ),
+                ),
+              ],
             ],
           ),
-        ),
-        const SizedBox(height: 16),
-        const Text.rich(
-          TextSpan(
-            text: 'Aksi kecil hari ini,\n',
-            children: [
-              TextSpan(text: 'bumi lebih hijau', style: TextStyle(color: kSun)),
-              TextSpan(text: ' esok'),
-            ],
-          ),
-          style: TextStyle(
-            color: Colors.white,
-            fontSize: 34,
-            height: 1.08,
-            fontWeight: FontWeight.w800,
-            letterSpacing: -1.4,
-          ),
-        ),
-        const SizedBox(height: 12),
-        const Text(
-          'Temukan aksi bersih lingkungan, urban farming, dan penanaman pohon dari komunitas di kotamu',
-          style: TextStyle(color: kOnForestMuted, fontSize: 14, height: 1.45),
         ),
       ],
     ),
-  );
-}
-
-/// Lembar putih berisi form, menutup bagian bawah sampul.
-class _FormSheet extends StatelessWidget {
-  const _FormSheet({required this.child, required this.bottomInset});
-  final Widget child;
-  final double bottomInset;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    width: double.infinity,
-    padding: EdgeInsets.fromLTRB(24, 28, 24, 24 + bottomInset),
-    decoration: const BoxDecoration(
-      color: kPage,
-      borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
-    ),
-    child: child,
   );
 }
 

@@ -12,19 +12,14 @@ import 'organizer_service.dart';
 /// Modul 4: daftar kegiatan milik penyelenggara (filter status, cari nama/lokasi)
 /// + aksi per kartu: edit draft, hapus draft, pendaftar, dampak.
 class OrganizerActivitiesScreen extends StatefulWidget {
-  const OrganizerActivitiesScreen({
-    super.key,
-    required this.active,
-    this.onChanged,
-  });
+  const OrganizerActivitiesScreen({super.key, required this.active, this.onChanged});
 
   final bool active;
 
   final VoidCallback? onChanged;
 
   @override
-  State<OrganizerActivitiesScreen> createState() =>
-      OrganizerActivitiesScreenState();
+  State<OrganizerActivitiesScreen> createState() => OrganizerActivitiesScreenState();
 }
 
 class OrganizerActivitiesScreenState extends State<OrganizerActivitiesScreen> {
@@ -66,9 +61,7 @@ class OrganizerActivitiesScreenState extends State<OrganizerActivitiesScreen> {
   bool _matches(Activity a) {
     if (_filter != null && a.status != _filter) return false;
     if (_query.isEmpty) return true;
-    return '${a.nama} ${a.namaLokasi} ${a.kota} ${a.kategori}'
-        .toLowerCase()
-        .contains(_query);
+    return '${a.nama} ${a.namaLokasi} ${a.kota} ${a.kategori}'.toLowerCase().contains(_query);
   }
 
   Future<void> _changed() async {
@@ -87,24 +80,16 @@ class OrganizerActivitiesScreenState extends State<OrganizerActivitiesScreen> {
     }
     if (!mounted) return;
     if (!fresh.isDraft) {
-      showSnack(
-        context,
-        'Kegiatan ini sudah ditinjau admin dan tidak dapat diedit lagi',
-        error: true,
-      );
+      showSnack(context, 'Kegiatan ini sudah ditinjau admin dan tidak dapat diedit lagi', error: true);
       await _changed();
       return;
     }
-    await Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => ActivityFormScreen(existing: fresh)),
-    );
+    await Navigator.push(context, MaterialPageRoute(builder: (_) => ActivityFormScreen(existing: fresh)));
     if (mounted) await _changed();
   }
 
   Future<void> _delete(Activity a) async {
-    if (!await confirm(context, 'Hapus draft kegiatan ini?') || !mounted)
-      return;
+    if (!await confirm(context, 'Hapus draft kegiatan ini?') || !mounted) return;
     await guarded(context, () async {
       await _service.deleteActivity(a.id);
     }, success: 'Draft dihapus');
@@ -141,8 +126,7 @@ class OrganizerActivitiesScreenState extends State<OrganizerActivitiesScreen> {
                           }),
                         ),
                 ),
-                onChanged: (v) =>
-                    setState(() => _query = v.trim().toLowerCase()),
+                onChanged: (v) => setState(() => _query = v.trim().toLowerCase()),
               ),
               const SizedBox(height: 8),
               Align(
@@ -170,8 +154,7 @@ class OrganizerActivitiesScreenState extends State<OrganizerActivitiesScreen> {
               if (snap.connectionState != ConnectionState.done) {
                 return const Center(child: CircularProgressIndicator());
               }
-              if (snap.hasError)
-                return ErrorState(message: '${snap.error}', onRetry: reload);
+              if (snap.hasError) return ErrorState(message: '${snap.error}', onRetry: reload);
               final all = snap.data!;
               final items = all.where(_matches).toList();
               final emptyText = all.isEmpty
@@ -187,10 +170,7 @@ class OrganizerActivitiesScreenState extends State<OrganizerActivitiesScreen> {
                   children: [
                     Padding(
                       padding: const EdgeInsets.only(bottom: 8),
-                      child: Text(
-                        '${items.length} kegiatan',
-                        style: Theme.of(context).textTheme.labelMedium,
-                      ),
+                      child: Text('${items.length} kegiatan', style: Theme.of(context).textTheme.labelMedium),
                     ),
                     if (items.isEmpty)
                       Padding(
@@ -199,9 +179,7 @@ class OrganizerActivitiesScreenState extends State<OrganizerActivitiesScreen> {
                           child: Text(
                             emptyText,
                             textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: Theme.of(context).hintColor,
-                            ),
+                            style: TextStyle(color: Theme.of(context).hintColor),
                           ),
                         ),
                       ),
@@ -210,8 +188,7 @@ class OrganizerActivitiesScreenState extends State<OrganizerActivitiesScreen> {
                         activity: a,
                         onEdit: () => _edit(a),
                         onDelete: () => _delete(a),
-                        onApplications: () =>
-                            _open(ApplicationsScreen(activity: a)),
+                        onApplications: () => _open(ApplicationsScreen(activity: a)),
                         onImpact: () => _open(ImpactScreen(activity: a)),
                       ),
                   ],
@@ -243,70 +220,120 @@ class _OrganizerActivityCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final a = activity;
     final impact = a.impact;
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    a.nama,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
+    return AppCard(
+      margin: const EdgeInsets.only(bottom: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Ilustrasi kegiatan menjadi latar judul dan status.
+          ActivityCover(
+            kategori: a.kategori,
+            id: a.id,
+            height: 164,
+            scrim: true,
+            child: OnForest(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Flexible(
+                          child: CoverPill(a.kategori, icon: Icons.eco_rounded, color: kForest),
+                        ),
+                      ],
+                    ),
+                    const Spacer(),
+                    Text(
+                      a.nama,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 18,
+                        height: 1.2,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -.4,
+                      ),
+                    ),
+                    StatusChip(a.status, a.statusLabel),
+                  ],
                 ),
-                StatusChip(a.status, a.statusLabel),
-              ],
+              ),
             ),
-            const SizedBox(height: 8),
-            Text(formatDate(a.tanggalMulai)),
-            Text('${a.namaLokasi}, ${a.kota}'),
-            Text(
-              'Kuota ${a.kuota} · ${a.jumlahPendaftar} pendaftar'
-              '${a.pendaftarMenunggu > 0 ? ' (${a.pendaftarMenunggu} menunggu)' : ''}',
-            ),
-            if (impact != null) Text('Dampak: ${impact.summaryLine}'),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 4,
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (a.isDraft) ...[
-                  TextButton.icon(
-                    icon: const Icon(Icons.edit, size: 18),
-                    label: const Text('Edit'),
-                    onPressed: onEdit,
-                  ),
-                  TextButton.icon(
-                    style: TextButton.styleFrom(
-                      foregroundColor: Theme.of(context).colorScheme.error,
-                    ),
-                    icon: const Icon(Icons.delete_outline, size: 18),
-                    label: const Text('Hapus'),
-                    onPressed: onDelete,
-                  ),
-                ],
-                if (a.isPublished)
-                  TextButton.icon(
-                    icon: const Icon(Icons.groups, size: 18),
-                    label: const Text('Pendaftar'),
-                    onPressed: onApplications,
-                  ),
-                if (a.bisaCatatDampak)
-                  TextButton.icon(
-                    icon: const Icon(Icons.eco, size: 18),
-                    label: Text(
-                      a.dampak == null ? 'Catat dampak' : 'Lihat dampak',
-                    ),
-                    onPressed: onImpact,
-                  ),
+                _Meta(Icons.event_outlined, formatDate(a.tanggalMulai)),
+                _Meta(Icons.place_outlined, '${a.namaLokasi}, ${a.kota}'),
+                _Meta(
+                  Icons.groups_outlined,
+                  'Kuota ${a.kuota} · ${a.jumlahPendaftar} pendaftar'
+                  '${a.pendaftarMenunggu > 0 ? ' (${a.pendaftarMenunggu} menunggu)' : ''}',
+                ),
+                if (impact != null) _Meta(Icons.eco_outlined, 'Dampak: ${impact.summaryLine}'),
+                const SizedBox(height: 4),
+                Wrap(
+                  spacing: 4,
+                  children: [
+                    if (a.isDraft) ...[
+                      TextButton.icon(
+                        icon: const Icon(Icons.edit, size: 18),
+                        label: const Text('Edit'),
+                        onPressed: onEdit,
+                      ),
+                      TextButton.icon(
+                        style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
+                        icon: const Icon(Icons.delete_outline, size: 18),
+                        label: const Text('Hapus'),
+                        onPressed: onDelete,
+                      ),
+                    ],
+                    if (a.isPublished)
+                      TextButton.icon(
+                        icon: const Icon(Icons.groups, size: 18),
+                        label: const Text('Pendaftar'),
+                        onPressed: onApplications,
+                      ),
+                    if (a.bisaCatatDampak)
+                      TextButton.icon(
+                        icon: const Icon(Icons.eco, size: 18),
+                        label: Text(a.dampak == null ? 'Catat dampak' : 'Lihat dampak'),
+                        onPressed: onImpact,
+                      ),
+                  ],
+                ),
               ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
+}
+
+/// Satu baris keterangan dengan ikon kecil.
+class _Meta extends StatelessWidget {
+  const _Meta(this.icon, this.text);
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 6),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 16, color: kInkMuted),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(text, style: const TextStyle(fontSize: 13, color: kInkSecondary)),
+        ),
+      ],
+    ),
+  );
 }

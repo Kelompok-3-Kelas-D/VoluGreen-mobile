@@ -5,6 +5,7 @@ import '../core/api_client.dart';
 
 import 'surfaces.dart';
 
+export 'activity_cover.dart';
 export 'surfaces.dart';
 
 /// Aksen merek, satu-satunya warna di kerangka aplikasi.

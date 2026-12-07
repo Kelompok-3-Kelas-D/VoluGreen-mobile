@@ -88,7 +88,7 @@ ThemeData buildAppTheme() {
   const control = StadiumBorder();
   const buttonPadding = EdgeInsets.symmetric(horizontal: 24);
   const buttonText = TextStyle(fontFamily: 'PlusJakartaSans', fontSize: 15, fontWeight: FontWeight.w700);
-  const inputRadius = BorderRadius.all(Radius.circular(14));
+  const inputRadius = BorderRadius.all(Radius.circular(16));
   final base = ThemeData(useMaterial3: true, colorScheme: scheme, fontFamily: 'PlusJakartaSans');
   return base.copyWith(
     scaffoldBackgroundColor: kPage,
@@ -102,7 +102,7 @@ ThemeData buildAppTheme() {
       elevation: 0,
       margin: EdgeInsets.symmetric(vertical: 4),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(20)),
+        borderRadius: BorderRadius.all(Radius.circular(22)),
         side: BorderSide(color: kSurfaceLine, width: .5),
       ),
     ),
@@ -150,7 +150,7 @@ ThemeData buildAppTheme() {
       filled: true,
       fillColor: Colors.white,
       border: OutlineInputBorder(borderRadius: inputRadius, borderSide: BorderSide.none),
-      enabledBorder: OutlineInputBorder(borderRadius: inputRadius, borderSide: BorderSide(color: kSurfaceLine)),
+      enabledBorder: OutlineInputBorder(borderRadius: inputRadius, borderSide: BorderSide(color: kControlLine)),
       focusedBorder: OutlineInputBorder(
         borderRadius: inputRadius,
         borderSide: BorderSide(color: kGreen, width: 1.5),
@@ -193,17 +193,30 @@ ThemeData buildAppTheme() {
       style: SegmentedButton.styleFrom(
         shape: control,
         backgroundColor: Colors.white,
-        selectedBackgroundColor: const Color(0xFFE3EFE6),
-        selectedForegroundColor: const Color(0xFF173D27),
+        selectedBackgroundColor: kForest,
+        selectedForegroundColor: Colors.white,
         side: const BorderSide(color: kControlLine),
       ),
     ),
-    chipTheme: const ChipThemeData(
-      shape: StadiumBorder(),
-      side: BorderSide(color: kControlLine),
+    // Chip seperti filter di referensi: putih tanpa garis, terpilih jadi
+    // kapsul hijau hutan berteks putih.
+    chipTheme: ChipThemeData(
+      shape: const StadiumBorder(),
+      side: BorderSide.none,
       backgroundColor: Colors.white,
-      selectedColor: Color(0xFFE3EFE6),
-      labelStyle: TextStyle(color: kInkSecondary, fontSize: 13),
+      selectedColor: kForest,
+      checkmarkColor: Colors.white,
+      showCheckmark: false,
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+      iconTheme: const IconThemeData(color: kInkSecondary, size: 18),
+      labelStyle: TextStyle(
+        fontFamily: 'PlusJakartaSans',
+        fontSize: 13,
+        fontWeight: FontWeight.w600,
+        color: WidgetStateColor.resolveWith(
+          (states) => states.contains(WidgetState.selected) ? Colors.white : kInkSecondary,
+        ),
+      ),
     ),
     badgeTheme: const BadgeThemeData(backgroundColor: kInk, textColor: Colors.white),
     navigationBarTheme: const NavigationBarThemeData(
@@ -212,8 +225,8 @@ ThemeData buildAppTheme() {
       indicatorColor: Color(0x1F2E7D4F),
     ),
     floatingActionButtonTheme: const FloatingActionButtonThemeData(
-      backgroundColor: kSun,
-      foregroundColor: kSunInk,
+      backgroundColor: kForest,
+      foregroundColor: Colors.white,
       elevation: 4,
       extendedTextStyle: TextStyle(fontFamily: 'PlusJakartaSans', fontWeight: FontWeight.w700),
       shape: StadiumBorder(),
