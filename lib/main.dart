@@ -11,13 +11,15 @@ import 'widgets/common.dart';
 
 void main() {
   final api = ApiClient();
-  runApp(MultiProvider(
-    providers: [
-      Provider<ApiClient>.value(value: api),
-      ChangeNotifierProvider(create: (_) => AuthProvider(api)..restore()),
-    ],
-    child: const VoluGreenApp(),
-  ));
+  runApp(
+    MultiProvider(
+      providers: [
+        Provider<ApiClient>.value(value: api),
+        ChangeNotifierProvider(create: (_) => AuthProvider(api)..restore()),
+      ],
+      child: const VoluGreenApp(),
+    ),
+  );
 }
 
 class VoluGreenApp extends StatelessWidget {
@@ -29,13 +31,17 @@ class VoluGreenApp extends StatelessWidget {
       title: 'VoluGreen',
       debugShowCheckedModeBanner: false,
       theme: _theme(),
+      // Satu grup blur untuk semua kaca agar ringan; lanskap di bawah layar awal.
+      builder: (context, child) => BackdropGroup(
+        child: Stack(fit: StackFit.expand, children: [const GlassBackdrop(), ?child]),
+      ),
       home: const _Gate(),
     );
   }
 }
 
-/// Tema terang: permukaan netral dari ramp lumut, hijau merek hanya untuk aksi
-/// utama, seleksi, dan status selesai.
+/// Tema kaca: lanskap pagi di belakang, permukaan putih buram di depan, hijau
+/// merek hanya untuk aksi utama, seleksi, dan status selesai.
 ThemeData _theme() {
   final scheme = ColorScheme.fromSeed(seedColor: kGreen).copyWith(
     primary: kGreen,
@@ -55,37 +61,44 @@ ThemeData _theme() {
     outlineVariant: kHairline,
     surfaceTint: Colors.transparent,
   );
-  const control = RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(10)));
-  const buttonPadding = EdgeInsets.symmetric(horizontal: 16);
+  const control = RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(12)));
+  const buttonPadding = EdgeInsets.symmetric(horizontal: 20);
+  const inputRadius = BorderRadius.all(Radius.circular(12));
   final base = ThemeData(useMaterial3: true, colorScheme: scheme);
   return base.copyWith(
-    scaffoldBackgroundColor: kPage,
+    scaffoldBackgroundColor: Colors.transparent,
+    canvasColor: kGlassFillStrong,
     hintColor: kInkMuted,
     dividerColor: kHairline,
     dividerTheme: const DividerThemeData(color: kHairline, thickness: 1, space: 1),
     textTheme: base.textTheme.apply(bodyColor: kInk, displayColor: kInk),
-    appBarTheme: const AppBarTheme(
-      backgroundColor: kPage,
-      foregroundColor: kInk,
-      scrolledUnderElevation: 0,
-      titleTextStyle: TextStyle(color: kInk, fontSize: 20, fontWeight: FontWeight.w500),
+    pageTransitionsTheme: const PageTransitionsTheme(
+      builders: {
+        TargetPlatform.android: GlassPageTransitionsBuilder(),
+        TargetPlatform.iOS: GlassPageTransitionsBuilder(),
+        TargetPlatform.windows: GlassPageTransitionsBuilder(),
+        TargetPlatform.macOS: GlassPageTransitionsBuilder(),
+        TargetPlatform.linux: GlassPageTransitionsBuilder(),
+        TargetPlatform.fuchsia: GlassPageTransitionsBuilder(),
+      },
     ),
-    cardTheme: const CardThemeData(
+    appBarTheme: const AppBarTheme(
+      backgroundColor: Colors.transparent,
+      foregroundColor: kInk,
       elevation: 0,
-      color: kCard,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(12)),
-        side: BorderSide(color: kHairline),
-      ),
+      scrolledUnderElevation: 0,
+      titleTextStyle: TextStyle(color: kInk, fontSize: 22, fontWeight: FontWeight.w500),
     ),
     inputDecorationTheme: const InputDecorationTheme(
-      border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(10))),
+      filled: true,
+      fillColor: Color(0xB3FFFFFF),
+      border: OutlineInputBorder(borderRadius: inputRadius),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.all(Radius.circular(10)),
-        borderSide: BorderSide(color: Color(0x2918201B)),
+        borderRadius: inputRadius,
+        borderSide: BorderSide(color: kGlassEdge),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.all(Radius.circular(10)),
+        borderRadius: inputRadius,
         borderSide: BorderSide(color: kGreen, width: 1.5),
       ),
       hintStyle: TextStyle(color: kInkMuted),
@@ -97,39 +110,60 @@ ThemeData _theme() {
       style: OutlinedButton.styleFrom(
         shape: control,
         padding: buttonPadding,
+        minimumSize: const Size(0, 44),
         foregroundColor: kInk,
-        side: const BorderSide(color: Color(0x2918201B)),
+        backgroundColor: const Color(0x8CFFFFFF),
+        side: const BorderSide(color: kGlassEdge),
       ),
     ),
     textButtonTheme: TextButtonThemeData(style: TextButton.styleFrom(shape: control)),
-    segmentedButtonTheme: SegmentedButtonThemeData(style: SegmentedButton.styleFrom(shape: control)),
+    segmentedButtonTheme: SegmentedButtonThemeData(
+      style: SegmentedButton.styleFrom(
+        shape: control,
+        backgroundColor: const Color(0x8CFFFFFF),
+        selectedBackgroundColor: Colors.white,
+        side: const BorderSide(color: kGlassEdge),
+      ),
+    ),
     chipTheme: const ChipThemeData(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(8))),
-      side: BorderSide(color: kHairline),
-      backgroundColor: kCard,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(10))),
+      side: BorderSide(color: kGlassEdge),
+      backgroundColor: Color(0x8CFFFFFF),
+      selectedColor: Colors.white,
       labelStyle: TextStyle(color: kInkSecondary, fontSize: 13),
     ),
     badgeTheme: const BadgeThemeData(backgroundColor: kInk, textColor: Colors.white),
     navigationDrawerTheme: const NavigationDrawerThemeData(
-      backgroundColor: kCard,
-      indicatorColor: kRaised,
-      indicatorShape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(10))),
+      backgroundColor: Color(0xCCFFFFFF),
+      indicatorColor: Color(0x1A2E7D4F),
+      indicatorShape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(12))),
     ),
     navigationBarTheme: const NavigationBarThemeData(
-      backgroundColor: kCard,
-      indicatorColor: Color(0xFFDCEBE1),
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      indicatorColor: Color(0x1F2E7D4F),
     ),
-    dialogTheme: const DialogThemeData(
-      backgroundColor: kCard,
+    floatingActionButtonTheme: const FloatingActionButtonThemeData(
+      backgroundColor: kGreen,
+      foregroundColor: Colors.white,
+      elevation: 2,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(16))),
     ),
+    dialogTheme: const DialogThemeData(
+      backgroundColor: Color(0xF2FFFFFF),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(24)),
+        side: BorderSide(color: kGlassEdge),
+      ),
+    ),
     bottomSheetTheme: const BottomSheetThemeData(
-      backgroundColor: kCard,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(16))),
+      backgroundColor: Color(0xF2FFFFFF),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
     ),
     snackBarTheme: const SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(10))),
+      backgroundColor: kInk,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(12))),
     ),
   );
 }

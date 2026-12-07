@@ -97,10 +97,10 @@ class _OrganizationCard extends StatelessWidget {
       );
 
   @override
-  Widget build(BuildContext context) => Card(
+  Widget build(BuildContext context) => GlassCard(
         margin: const EdgeInsets.only(bottom: 12),
         child: InkWell(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(16),
           onTap: () => _openDetail(context),
           child: Padding(
             padding: const EdgeInsets.all(16),

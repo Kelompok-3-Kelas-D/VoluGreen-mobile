@@ -66,7 +66,7 @@ class _CategoriesPageState extends State<CategoriesPage> {
           emptyText: 'Belum ada kategori. Tekan + untuk menambah',
           bottomPadding: 88,
           matches: (c, q) => c.name.toLowerCase().contains(q) || c.description.toLowerCase().contains(q),
-          itemBuilder: (context, c, reload) => Card(
+          itemBuilder: (context, c, reload) => GlassCard(
             margin: const EdgeInsets.only(bottom: 8),
             child: ListTile(
               contentPadding: const EdgeInsets.only(left: 16, right: 4),

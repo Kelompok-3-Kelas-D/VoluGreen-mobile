@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../widgets/common.dart';
+
 import '../explore/explore_screen.dart';
 import '../profile_screen.dart';
 import 'history_screen.dart';
@@ -23,21 +25,26 @@ class _VolunteerShellState extends State<VolunteerShell> {
     return Scaffold(
       appBar: AppBar(title: Text(_titles[_index])),
       // IndexedStack mempertahankan filter/scroll tiap tab saat berpindah.
-      body: IndexedStack(index: _index, children: [
-        const ExploreScreen(),
-        RegistrationsScreen(active: _index == 1),
-        HistoryScreen(active: _index == 2),
-        const ProfileScreen(),
-      ]),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: (i) => setState(() => _index = i),
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.travel_explore), label: 'Jelajah'),
-          NavigationDestination(icon: Icon(Icons.assignment_outlined), label: 'Pendaftaran'),
-          NavigationDestination(icon: Icon(Icons.emoji_events_outlined), label: 'Riwayat'),
-          NavigationDestination(icon: Icon(Icons.person_outline), label: 'Profil'),
+      body: IndexedStack(
+        index: _index,
+        children: [
+          const ExploreScreen(),
+          RegistrationsScreen(active: _index == 1),
+          HistoryScreen(active: _index == 2),
+          const ProfileScreen(),
         ],
+      ),
+      bottomNavigationBar: GlassBar(
+        child: NavigationBar(
+          selectedIndex: _index,
+          onDestinationSelected: (i) => setState(() => _index = i),
+          destinations: const [
+            NavigationDestination(icon: Icon(Icons.travel_explore), label: 'Jelajah'),
+            NavigationDestination(icon: Icon(Icons.assignment_outlined), label: 'Pendaftaran'),
+            NavigationDestination(icon: Icon(Icons.emoji_events_outlined), label: 'Riwayat'),
+            NavigationDestination(icon: Icon(Icons.person_outline), label: 'Profil'),
+          ],
+        ),
       ),
     );
   }

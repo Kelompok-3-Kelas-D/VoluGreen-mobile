@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../core/api_client.dart';
 
+import 'glass.dart';
+
+export 'glass.dart';
+
 /// Aksen merek, satu-satunya warna di kerangka aplikasi.
 const kGreen = Color(0xFF2E7D4F);
 
@@ -200,7 +204,7 @@ class StatTile extends StatelessWidget {
   final Object value;
 
   @override
-  Widget build(BuildContext context) => Card(
+  Widget build(BuildContext context) => GlassCard(
         margin: EdgeInsets.zero,
         child: Padding(
           padding: const EdgeInsets.all(16),

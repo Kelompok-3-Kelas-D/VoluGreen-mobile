@@ -135,7 +135,7 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
               const Text('Lokasi belum memiliki koordinat peta.'),
             const SizedBox(height: 20),
             if (a.myRegistrationStatus != null)
-              Card(
+              GlassCard(
                 child: ListTile(
                   leading: const Icon(Icons.assignment_turned_in),
                   title: const Text('Kamu sudah mendaftar'),

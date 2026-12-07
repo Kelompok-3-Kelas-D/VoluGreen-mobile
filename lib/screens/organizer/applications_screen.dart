@@ -32,7 +32,7 @@ class ApplicationsScreen extends StatelessWidget {
         emptyText: 'Belum ada relawan yang mendaftar',
         itemBuilder: (context, r, reload) {
           final over = !activity.tanggalMulai.isAfter(DateTime.now());
-          return Card(
+          return GlassCard(
             margin: const EdgeInsets.only(bottom: 12),
             child: Padding(
               padding: const EdgeInsets.all(16),

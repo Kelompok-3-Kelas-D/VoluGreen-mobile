@@ -50,11 +50,11 @@ class _AdminShellState extends State<AdminShell> {
   }
 
   int? _badge(int page) => switch (page) {
-        AdminPage.organizations => _summary?.organisasiMenunggu,
-        AdminPage.activities => _summary?.kegiatanMenunggu,
-        AdminPage.reports => _summary?.laporanTerbuka,
-        _ => null,
-      };
+    AdminPage.organizations => _summary?.organisasiMenunggu,
+    AdminPage.activities => _summary?.kegiatanMenunggu,
+    AdminPage.reports => _summary?.laporanTerbuka,
+    _ => null,
+  };
 
   Widget _withBadge(int page, Widget icon) {
     final n = _badge(page) ?? 0;
@@ -81,34 +81,44 @@ class _AdminShellState extends State<AdminShell> {
           ),
         ),
       ),
-      drawer: NavigationDrawer(
-        selectedIndex: _index,
-        onDestinationSelected: (i) {
-          Navigator.pop(context);
-          _open(i);
-        },
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(28, 24, 16, 16),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Row(children: [
-                Icon(Icons.eco, color: kGreen, size: 20),
-                SizedBox(width: 8),
-                Text('VoluGreen', style: TextStyle(color: kInk, fontSize: 18, fontWeight: FontWeight.w500)),
-              ]),
-              const SizedBox(height: 4),
-              Text('Admin · ${user.username}', style: const TextStyle(color: kInkMuted, fontSize: 13)),
-            ]),
-          ),
-          for (final (i, it) in _items.indexed) ...[
-            if (i == AdminPage.profile) const Divider(indent: 28, endIndent: 28),
-            NavigationDrawerDestination(
-              icon: _withBadge(i, Icon(it.$1)),
-              selectedIcon: _withBadge(i, Icon(it.$2)),
-              label: Text(it.$3),
+      drawer: GlassDrawer(
+        child: NavigationDrawer(
+          selectedIndex: _index,
+          onDestinationSelected: (i) {
+            Navigator.pop(context);
+            _open(i);
+          },
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(28, 24, 16, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Row(
+                    children: [
+                      Icon(Icons.eco, color: kGreen, size: 20),
+                      SizedBox(width: 8),
+                      Text(
+                        'VoluGreen',
+                        style: TextStyle(color: kInk, fontSize: 18, fontWeight: FontWeight.w500),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text('Admin · ${user.username}', style: const TextStyle(color: kInkMuted, fontSize: 13)),
+                ],
+              ),
             ),
+            for (final (i, it) in _items.indexed) ...[
+              if (i == AdminPage.profile) const Divider(indent: 28, endIndent: 28),
+              NavigationDrawerDestination(
+                icon: _withBadge(i, Icon(it.$1)),
+                selectedIcon: _withBadge(i, Icon(it.$2)),
+                label: Text(it.$3),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
       body: switch (_index) {
         AdminPage.summary => AdminSummaryPage(onOpen: _open),

@@ -58,7 +58,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
         const SizedBox(width: 12),
         Expanded(child: StatTile('Jam kontribusi', _hours)),
       ]),
-      itemBuilder: (context, r, reload) => Card(
+      itemBuilder: (context, r, reload) => GlassCard(
         margin: const EdgeInsets.only(top: 12),
         child: Padding(
           padding: const EdgeInsets.all(16),

@@ -48,7 +48,9 @@ class AdminListViewState<T> extends State<AdminListView<T>> {
   /// Memuat ulang data dari server dengan filter saat ini.
   Future<void> reload() async {
     final next = widget.load(_filter);
-    setState(() { _future = next; });
+    setState(() {
+      _future = next;
+    });
     try {
       await next;
     } catch (_) {}
@@ -66,79 +68,85 @@ class AdminListViewState<T> extends State<AdminListView<T>> {
     super.dispose();
   }
 
-  Widget _controls() => Column(children: [
-        TextField(
-          controller: _search,
-          decoration: InputDecoration(
-            hintText: widget.searchHint,
-            prefixIcon: const Icon(Icons.search),
-            isDense: true,
-            suffixIcon: _query.isEmpty
-                ? null
-                : IconButton(
-                    tooltip: 'Hapus pencarian',
-                    icon: const Icon(Icons.clear),
-                    onPressed: () => setState(() {
-                      _search.clear();
-                      _query = '';
-                    }),
-                  ),
-          ),
-          onChanged: (v) => setState(() => _query = v.trim().toLowerCase()),
-        ),
-        if (widget.filters.isNotEmpty) ...[
-          const SizedBox(height: 8),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: Wrap(spacing: 8, runSpacing: 4, children: [
-              for (final f in widget.filters.entries)
-                ChoiceChip(
-                  label: Text(f.value),
-                  selected: _filter == f.key,
-                  onSelected: (_) => _setFilter(f.key),
+  Widget _controls() => Column(
+    children: [
+      TextField(
+        controller: _search,
+        decoration: InputDecoration(
+          hintText: widget.searchHint,
+          prefixIcon: const Icon(Icons.search),
+          isDense: true,
+          suffixIcon: _query.isEmpty
+              ? null
+              : IconButton(
+                  tooltip: 'Hapus pencarian',
+                  icon: const Icon(Icons.clear),
+                  onPressed: () => setState(() {
+                    _search.clear();
+                    _query = '';
+                  }),
                 ),
-            ]),
+        ),
+        onChanged: (v) => setState(() => _query = v.trim().toLowerCase()),
+      ),
+      if (widget.filters.isNotEmpty) ...[
+        const SizedBox(height: 8),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            children: [
+              for (final f in widget.filters.entries)
+                ChoiceChip(label: Text(f.value), selected: _filter == f.key, onSelected: (_) => _setFilter(f.key)),
+            ],
           ),
-        ],
-      ]);
+        ),
+      ],
+    ],
+  );
 
   @override
   Widget build(BuildContext context) {
-    return Column(children: [
-      Padding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 4), child: _controls()),
-      Expanded(
-        child: FutureBuilder<List<T>>(
-          future: _future,
-          builder: (context, snap) {
-            if (snap.connectionState != ConnectionState.done) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            if (snap.hasError) {
-              return ErrorState(message: '${snap.error}', onRetry: reload);
-            }
-            final all = snap.data!;
-            final items = _query.isEmpty ? all : all.where((e) => widget.matches(e, _query)).toList();
-            return RefreshIndicator(
-              onRefresh: reload,
-              child: ListView(
-                padding: EdgeInsets.fromLTRB(16, 4, 16, widget.bottomPadding),
-                physics: const AlwaysScrollableScrollPhysics(),
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Text('${items.length} ${widget.noun}',
-                        style: const TextStyle(color: kInkMuted, fontSize: 12, fontFeatures: kTabular)),
-                  ),
-                  if (items.isEmpty)
-                    EmptyState(text: _query.isEmpty ? widget.emptyText : 'Tidak ada hasil untuk "$_query"'),
-                  for (final item in items) widget.itemBuilder(context, item, reload),
-                ],
-              ),
-            );
-          },
+    return Column(
+      children: [
+        Padding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 4), child: _controls()),
+        Expanded(
+          child: FutureBuilder<List<T>>(
+            future: _future,
+            builder: (context, snap) {
+              if (snap.connectionState != ConnectionState.done) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              if (snap.hasError) {
+                return ErrorState(message: '${snap.error}', onRetry: reload);
+              }
+              final all = snap.data!;
+              final items = _query.isEmpty ? all : all.where((e) => widget.matches(e, _query)).toList();
+              return RefreshIndicator(
+                onRefresh: reload,
+                child: ListView(
+                  padding: EdgeInsets.fromLTRB(16, 4, 16, widget.bottomPadding),
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Text(
+                        '${items.length} ${widget.noun}',
+                        style: const TextStyle(color: kInkMuted, fontSize: 12, fontFeatures: kTabular),
+                      ),
+                    ),
+                    if (items.isEmpty)
+                      EmptyState(text: _query.isEmpty ? widget.emptyText : 'Tidak ada hasil untuk "$_query"'),
+                    for (final item in items) widget.itemBuilder(context, item, reload),
+                  ],
+                ),
+              );
+            },
+          ),
         ),
-      ),
-    ]);
+      ],
+    );
   }
 }
 
@@ -149,13 +157,19 @@ class EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 48),
-        child: Column(children: [
-          Icon(icon, size: 32, color: kInkMuted),
-          const SizedBox(height: 8),
-          Text(text, textAlign: TextAlign.center, style: TextStyle(color: Theme.of(context).hintColor)),
-        ]),
-      );
+    padding: const EdgeInsets.symmetric(vertical: 48),
+    child: Column(
+      children: [
+        Icon(icon, size: 32, color: kInkMuted),
+        const SizedBox(height: 8),
+        Text(
+          text,
+          textAlign: TextAlign.center,
+          style: TextStyle(color: Theme.of(context).hintColor),
+        ),
+      ],
+    ),
+  );
 }
 
 /// Baris ikon + teks kecil di kartu.
@@ -169,11 +183,14 @@ class InfoLine extends StatelessWidget {
     if (text.trim().isEmpty) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(top: 4),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Icon(icon, size: 16, color: Theme.of(context).hintColor),
-        const SizedBox(width: 8),
-        Expanded(child: Text(text, style: Theme.of(context).textTheme.bodyMedium)),
-      ]),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 16, color: Theme.of(context).hintColor),
+          const SizedBox(width: 8),
+          Expanded(child: Text(text, style: Theme.of(context).textTheme.bodyMedium)),
+        ],
+      ),
     );
   }
 }
@@ -186,13 +203,16 @@ class DetailField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 12),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(label, style: Theme.of(context).textTheme.labelMedium?.copyWith(color: Theme.of(context).hintColor)),
-          const SizedBox(height: 2),
-          SelectableText(value.trim().isEmpty ? '-' : value),
-        ]),
-      );
+    padding: const EdgeInsets.only(bottom: 12),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: Theme.of(context).textTheme.labelMedium?.copyWith(color: Theme.of(context).hintColor)),
+        const SizedBox(height: 2),
+        SelectableText(value.trim().isEmpty ? '-' : value),
+      ],
+    ),
+  );
 }
 
 /// Lembar detail dari bawah dengan judul, chip status, isi, dan tombol aksi.
@@ -202,35 +222,45 @@ Future<T?> showDetailSheet<T>(
   required Widget status,
   required List<Widget> children,
   List<Widget> actions = const [],
-}) =>
-    showModalBottomSheet<T>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (ctx) => DraggableScrollableSheet(
-        expand: false,
-        initialChildSize: .6,
-        minChildSize: .35,
-        maxChildSize: .92,
-        builder: (ctx, scroll) => ListView(
-          controller: scroll,
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-          children: [
-            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+}) => showModalBottomSheet<T>(
+  context: context,
+  isScrollControlled: true,
+  backgroundColor: Colors.transparent,
+  elevation: 0,
+  builder: (ctx) => DraggableScrollableSheet(
+    expand: false,
+    initialChildSize: .6,
+    minChildSize: .35,
+    maxChildSize: .92,
+    builder: (ctx, scroll) => GlassSheet(
+      child: ListView(
+        controller: scroll,
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+        children: [
+          Center(
+            child: Container(
+              width: 36,
+              height: 4,
+              margin: const EdgeInsets.only(bottom: 20),
+              decoration: BoxDecoration(color: kHairline, borderRadius: BorderRadius.circular(2)),
+            ),
+          ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
               Expanded(child: Text(title, style: Theme.of(ctx).textTheme.titleLarge)),
               const SizedBox(width: 8),
               status,
-            ]),
-            const SizedBox(height: 16),
-            ...children,
-            if (actions.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Wrap(spacing: 8, runSpacing: 8, children: actions),
             ],
-          ],
-        ),
+          ),
+          const SizedBox(height: 16),
+          ...children,
+          if (actions.isNotEmpty) ...[const SizedBox(height: 8), Wrap(spacing: 8, runSpacing: 8, children: actions)],
+        ],
       ),
-    );
+    ),
+  ),
+);
 
 /// Hasil dialog keputusan: setuju/tolak + catatan opsional.
 class Decision {
@@ -251,23 +281,29 @@ Future<Decision?> askDecision(
   return showDialog<Decision>(
     context: context,
     builder: (ctx) => AlertDialog(
-      icon: Icon(approve ? Icons.check_circle_outline : Icons.block,
-          color: approve ? kGreen : Theme.of(ctx).colorScheme.error),
+      icon: Icon(
+        approve ? Icons.check_circle_outline : Icons.block,
+        color: approve ? kGreen : Theme.of(ctx).colorScheme.error,
+      ),
       title: Text(approve ? '$approveLabel?' : 'Tolak?'),
-      content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('"$subject"'),
-        if (withNote) ...[
-          const SizedBox(height: 12),
-          TextField(
-            controller: note,
-            maxLines: 3,
-            decoration: InputDecoration(
-              labelText: 'Catatan moderator${approve ? ' (opsional)' : ''}',
-              hintText: approve ? null : 'Alasan penolakan agar penyelenggara bisa memperbaiki',
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('"$subject"'),
+          if (withNote) ...[
+            const SizedBox(height: 12),
+            TextField(
+              controller: note,
+              maxLines: 3,
+              decoration: InputDecoration(
+                labelText: 'Catatan moderator${approve ? ' (opsional)' : ''}',
+                hintText: approve ? null : 'Alasan penolakan agar penyelenggara bisa memperbaiki',
+              ),
             ),
-          ),
+          ],
         ],
-      ]),
+      ),
       actions: [
         TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Batal')),
         FilledButton(

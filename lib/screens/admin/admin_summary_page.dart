@@ -85,7 +85,7 @@ class _AdminSummaryPageState extends State<AdminSummaryPage> {
           Widget tile(String label, int value, int page) => Material(
                 color: Colors.transparent,
                 child: InkWell(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(16),
                   onTap: () => widget.onOpen(page),
                   child: StatTile(label, value),
                 ),
@@ -116,7 +116,7 @@ class _AdminSummaryPageState extends State<AdminSummaryPage> {
                 ],
               ),
               section('Status data'),
-              Card(
+              GlassCard(
                 margin: EdgeInsets.zero,
                 child: Padding(
                   padding: const EdgeInsets.all(16),
@@ -192,8 +192,9 @@ class _AttentionCard extends StatelessWidget {
       if (s.kegiatanMenunggu > 0) '${s.kegiatanMenunggu} kegiatan',
       if (s.laporanTerbuka > 0) '${s.laporanTerbuka} laporan',
     ];
-    return Card(
+    return GlassCard(
       margin: EdgeInsets.zero,
+      radius: 20,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -279,7 +280,7 @@ class _QueueSection extends StatelessWidget {
   final VoidCallback onAll;
 
   @override
-  Widget build(BuildContext context) => Card(
+  Widget build(BuildContext context) => GlassCard(
         margin: EdgeInsets.zero,
         clipBehavior: Clip.antiAlias,
         child: Column(children: [

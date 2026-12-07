@@ -195,10 +195,10 @@ class ActivityCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = activity;
-    return Card(
+    return GlassCard(
       margin: const EdgeInsets.only(bottom: 12),
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
         onTap: () async {
           await Navigator.push(
               context, MaterialPageRoute(builder: (_) => ActivityDetailScreen(id: a.id, guest: guest)));

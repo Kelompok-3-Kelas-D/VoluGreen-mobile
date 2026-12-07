@@ -23,30 +23,34 @@ class _OrganizerShellState extends State<OrganizerShell> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text(_titles[_index])),
-      body: IndexedStack(index: _index, children: [
-        OrganizerSummaryScreen(active: _index == 0),
-        OrganizerActivitiesScreen(active: _index == 1),
-        const ProfileScreen(),
-      ]),
+      body: IndexedStack(
+        index: _index,
+        children: [
+          OrganizerSummaryScreen(active: _index == 0),
+          OrganizerActivitiesScreen(active: _index == 1),
+          const ProfileScreen(),
+        ],
+      ),
       floatingActionButton: _index == 1
           ? FloatingActionButton.extended(
               icon: const Icon(Icons.add),
               label: const Text('Ajukan kegiatan'),
               onPressed: () async {
-                await Navigator.push(
-                    context, MaterialPageRoute(builder: (_) => const ActivityFormScreen()));
+                await Navigator.push(context, MaterialPageRoute(builder: (_) => const ActivityFormScreen()));
                 setState(() => _index = 1); // memicu muat ulang daftar
               },
             )
           : null,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: (i) => setState(() => _index = i),
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.dashboard_outlined), label: 'Ringkasan'),
-          NavigationDestination(icon: Icon(Icons.event_note_outlined), label: 'Kegiatan'),
-          NavigationDestination(icon: Icon(Icons.person_outline), label: 'Profil'),
-        ],
+      bottomNavigationBar: GlassBar(
+        child: NavigationBar(
+          selectedIndex: _index,
+          onDestinationSelected: (i) => setState(() => _index = i),
+          destinations: const [
+            NavigationDestination(icon: Icon(Icons.dashboard_outlined), label: 'Ringkasan'),
+            NavigationDestination(icon: Icon(Icons.event_note_outlined), label: 'Kegiatan'),
+            NavigationDestination(icon: Icon(Icons.person_outline), label: 'Profil'),
+          ],
+        ),
       ),
     );
   }
@@ -69,7 +73,10 @@ class _OrganizerSummaryScreenState extends State<OrganizerSummaryScreen> {
   @override
   void didUpdateWidget(covariant OrganizerSummaryScreen old) {
     super.didUpdateWidget(old);
-    if (widget.active && !old.active) setState(() { _future = _load(); });
+    if (widget.active && !old.active)
+      setState(() {
+        _future = _load();
+      });
   }
 
   @override
@@ -81,42 +88,52 @@ class _OrganizerSummaryScreenState extends State<OrganizerSummaryScreen> {
           return const Center(child: CircularProgressIndicator());
         }
         if (snap.hasError) {
-          return ErrorState(message: '${snap.error}', onRetry: () => setState(() { _future = _load(); }));
+          return ErrorState(
+            message: '${snap.error}',
+            onRetry: () => setState(() {
+              _future = _load();
+            }),
+          );
         }
         final s = snap.data!;
         final status = s['organization_status'] as String?;
         return RefreshIndicator(
-          onRefresh: () async => setState(() { _future = _load(); }),
-          child: ListView(padding: const EdgeInsets.all(16), children: [
-            if (status != 'verified')
-              Card(
-                margin: const EdgeInsets.only(bottom: 12),
-                child: ListTile(
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                  leading: StatusDot(status == 'rejected' ? 'rejected' : 'pending'),
-                  minLeadingWidth: 8,
-                  title: Text(status == 'rejected'
-                      ? 'Verifikasi organisasi ditolak'
-                      : 'Organisasi menunggu verifikasi admin'),
-                  subtitle: const Text('Kegiatan baru dapat terbit setelah organisasi terverifikasi'),
+          onRefresh: () async => setState(() {
+            _future = _load();
+          }),
+          child: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              if (status != 'verified')
+                GlassCard(
+                  margin: const EdgeInsets.only(bottom: 12),
+                  child: ListTile(
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                    leading: StatusDot(status == 'rejected' ? 'rejected' : 'pending'),
+                    minLeadingWidth: 8,
+                    title: Text(
+                      status == 'rejected' ? 'Verifikasi organisasi ditolak' : 'Organisasi menunggu verifikasi admin',
+                    ),
+                    subtitle: const Text('Kegiatan baru dapat terbit setelah organisasi terverifikasi'),
+                  ),
                 ),
+              GridView.count(
+                crossAxisCount: 2,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                childAspectRatio: 1.6,
+                mainAxisSpacing: 12,
+                crossAxisSpacing: 12,
+                children: [
+                  StatTile('Total kegiatan', s['total_kegiatan']),
+                  StatTile('Menunggu tinjauan', s['draft']),
+                  StatTile('Terbit', s['terbit']),
+                  StatTile('Pendaftar menunggu', s['pendaftar_menunggu']),
+                  StatTile('Perlu laporan dampak', s['perlu_laporan_dampak']),
+                ],
               ),
-            GridView.count(
-              crossAxisCount: 2,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              childAspectRatio: 1.6,
-              mainAxisSpacing: 12,
-              crossAxisSpacing: 12,
-              children: [
-                StatTile('Total kegiatan', s['total_kegiatan']),
-                StatTile('Menunggu tinjauan', s['draft']),
-                StatTile('Terbit', s['terbit']),
-                StatTile('Pendaftar menunggu', s['pendaftar_menunggu']),
-                StatTile('Perlu laporan dampak', s['perlu_laporan_dampak']),
-              ],
-            ),
-          ]),
+            ],
+          ),
         );
       },
     );
