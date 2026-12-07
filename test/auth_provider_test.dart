@@ -24,7 +24,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  test('pendaftaran menyimpan sesi dan profil penyelenggara', () async {
+  test('pendaftaran membuat akun tanpa langsung masuk', () async {
     final api = ApiClient(
       client: MockClient((request) async {
         expect(request.url.path, '/api/v1/auth/register/');
@@ -36,12 +36,8 @@ void main() {
     final auth = AuthProvider(api);
     await auth.register({'role': 'organizer'});
 
-    expect(auth.user?.organizationStatus, 'pending');
-    expect(auth.user?.isOrganizer, isTrue);
-    expect(
-      (await SharedPreferences.getInstance()).getString('token'),
-      'issued',
-    );
+    expect(auth.user, isNull);
+    expect((await SharedPreferences.getInstance()).getString('token'), isNull);
   });
 
   test(

@@ -73,9 +73,10 @@ Tes: `test/admin/` (model, service dengan backend tiruan, widget). Tes live ke s
 
 ## ✨ Pengalaman aplikasi
 
-- **Layar pembuka**: setiap aplikasi dibuka, logo dan wordmark VoluGreen tampil di latar mint selama sesi dipulihkan, lalu masuk ke layar sesuai peran.
-- **Gaya visual**: halaman terang bernuansa mint, kartu putih melayang, judul tebal Plus Jakarta Sans dengan satu kata berwarna hijau, panel sorotan hijau daun, dan tab bar putih mengambang di bawah. Tab aktif melebar menjadi kapsul hijau hutan berisi ikon dan namanya.
-- **Sampul kegiatan**: setiap kegiatan punya ilustrasi sesuai kategorinya (bersih pantai dan sungai, mangrove, pengelolaan sampah, pertanian perkotaan, konservasi, edukasi). Ilustrasi ini dipakai di kartu Jelajah, di detail kegiatan, dan sebagai latar judul kegiatan di halaman penyelenggara. Semua ilustrasi digambar sendiri untuk proyek ini, ada di `assets/activities/`.
+- **Layar pembuka dan layar masuk**: hijau hutan dengan foto pepohonan yang sama dengan situs web, judul "Aksi kecil hari ini, bumi lebih hijau esok." beraksen kuning, form di kartu putih, dan kartu "Mulai aksimu" untuk menjelajah tanpa masuk.
+- **Daftar lalu masuk**: setelah akun dibuat, aplikasi kembali ke layar masuk dengan email dan kata sandi sudah terisi, jadi pengguna cukup menekan Masuk.
+- **Tab bar kaca**: tab bar hijau hutan transparan yang mengambang di bawah layar. Setiap tab menampilkan ikon dan namanya, dan tab aktif berwarna kuning.
+- **Foto kegiatan**: setiap kegiatan memakai foto asli sesuai kategorinya (bersih pantai dan sungai, mangrove, pengelolaan sampah, pertanian perkotaan, konservasi, edukasi) di kartu Jelajah, detail kegiatan, dan sebagai latar kartu kegiatan penyelenggara. Foto berasal dari Wikimedia Commons (domain publik, CC BY, CC BY-SA); nama pembuat dan lisensinya tercantum di halaman **Kebijakan privasi** bagian **Kredit foto** dan di `lib/widgets/photo_credits.dart`.
 - **Fitur perangkat (hardware)**:
   - GPS: tombol **Terdekat** di Jelajah meminta izin lokasi, mengurutkan kegiatan dari yang paling dekat, menampilkan jaraknya, dan menandai posisimu di peta. Jarak dihitung di perangkat dan lokasi tidak dikirim ke server.
   - Getaran (haptic): umpan balik saat berpindah tab, saat lokasi ditemukan, dan saat aksi berhasil disimpan.

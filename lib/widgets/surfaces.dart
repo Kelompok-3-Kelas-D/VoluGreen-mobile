@@ -10,6 +10,9 @@ const kForestDeep = Color(0xFF12301F);
 const kSun = Color(0xFFF5CE4A);
 const kSunInk = Color(0xFF1C2A1F);
 
+/// Hijau hutan situs web (`--green-deep`), dipakai untuk selubung foto.
+const kWebForest = Color(0xFF0A382A);
+
 /// Hijau daun untuk panel sorotan; teks putih di atasnya tetap terbaca.
 const kLeaf = Color(0xFF1F8A53);
 const kLeafDeep = Color(0xFF0F5E37);
@@ -86,8 +89,8 @@ class OnForest extends InheritedWidget {
   bool updateShouldNotify(OnForest oldWidget) => false;
 }
 
-/// Momen utama tiap halaman: panel hijau daun bergradasi dengan satu
-/// lingkaran cahaya di sudut. Teks di dalamnya otomatis putih.
+/// Momen utama tiap halaman: foto pepohonan dari situs web yang diselimuti
+/// hijau hutan. Teks di dalamnya otomatis putih.
 class ForestHero extends StatelessWidget {
   const ForestHero({
     super.key,
@@ -114,7 +117,7 @@ class ForestHero extends StatelessWidget {
         borderRadius: BorderRadius.circular(radius),
         child: Stack(
           children: [
-            const Positioned.fill(child: LeafBackdrop()),
+            const Positioned.fill(child: ForestBackdrop()),
             Padding(
               padding: padding,
               child: OnForest(
@@ -134,26 +137,123 @@ class ForestHero extends StatelessWidget {
   );
 }
 
-/// Gradasi hijau daun dengan lingkaran cahaya samar di kanan atas.
-class LeafBackdrop extends StatelessWidget {
-  const LeafBackdrop({super.key});
+/// Foto pepohonan situs web yang diselimuti hijau hutan. Dipakai hero,
+/// layar pembuka, dan layar masuk.
+class ForestBackdrop extends StatelessWidget {
+  const ForestBackdrop({super.key, this.alignment = const Alignment(0, -0.4), this.strength = .78});
+
+  final Alignment alignment;
+
+  /// Kepekatan selubung hijau (0 = foto polos, 1 = hijau penuh).
+  final double strength;
 
   @override
-  Widget build(BuildContext context) => const DecoratedBox(
-    decoration: BoxDecoration(
-      gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [kLeaf, kLeafDeep]),
-    ),
-    child: Stack(
-      children: [
-        Positioned(
-          right: -56,
-          top: -72,
-          child: SizedBox.square(
-            dimension: 200,
-            child: DecoratedBox(
-              decoration: BoxDecoration(shape: BoxShape.circle, color: Color(0x14FFFFFF)),
-            ),
+  Widget build(BuildContext context) => Stack(
+    fit: StackFit.expand,
+    children: [
+      const ColoredBox(color: kForest),
+      Image.asset(
+        'assets/volugreen_auth.jpg',
+        fit: BoxFit.cover,
+        alignment: alignment,
+        errorBuilder: (_, _, _) => const SizedBox(),
+      ),
+      DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              kWebForest.withValues(alpha: strength - .08),
+              kWebForest.withValues(alpha: (strength + .14).clamp(0, 1)),
+            ],
           ),
+        ),
+      ),
+    ],
+  );
+}
+
+/// Panel kaca buram seperti kartu login dan kartu "Mulai aksimu" di situs
+/// web: blur di belakangnya, garis tepi terang, dan bayangan lembut.
+class GlassPanel extends StatelessWidget {
+  const GlassPanel({
+    super.key,
+    required this.child,
+    this.dark = false,
+    this.radius = 28,
+    this.padding = const EdgeInsets.all(20),
+  });
+
+  final Widget child;
+
+  /// Gelap: hijau hutan transparan berteks putih. Terang: putih susu.
+  final bool dark;
+  final double radius;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final r = BorderRadius.circular(radius);
+    final body = Container(
+      padding: padding,
+      decoration: BoxDecoration(
+        borderRadius: r,
+        color: dark ? const Color(0xBD0A382A) : const Color(0xD6FFFFFF),
+        border: Border.all(color: dark ? const Color(0x4DFFFFFF) : const Color(0xB8FFFFFF)),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: dark ? const [Color(0xC70E4A37), Color(0xB30A382A)] : const [Color(0xE6FFFFFF), Color(0xC7FFFFFF)],
+        ),
+      ),
+      child: dark
+          ? OnForest(
+              child: DefaultTextStyle.merge(
+                style: const TextStyle(color: kOnForest),
+                child: IconTheme.merge(
+                  data: const IconThemeData(color: kOnForestMuted),
+                  child: child,
+                ),
+              ),
+            )
+          : child,
+    );
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: r,
+        boxShadow: const [BoxShadow(color: Color(0x38000000), blurRadius: 48, offset: Offset(0, 20))],
+      ),
+      child: ClipRRect(
+        borderRadius: r,
+        child: BackdropFilter(filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20), child: body),
+      ),
+    );
+  }
+}
+
+/// Kapsul kaca gelap dengan ikon tunas kuning, seperti "Ayo jaga lingkungan"
+/// di situs web.
+class SproutPill extends StatelessWidget {
+  const SproutPill(this.label, {super.key});
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+    decoration: BoxDecoration(
+      color: const Color(0x1FFFFFFF),
+      borderRadius: BorderRadius.circular(999),
+      border: Border.all(color: const Color(0x26FFFFFF)),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Icon(Icons.spa_outlined, size: 16, color: kSun),
+        const SizedBox(width: 8),
+        Text(
+          label,
+          style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700),
         ),
       ],
     ),
@@ -189,8 +289,9 @@ class GlassTab {
   final int badge;
 }
 
-/// Tab bar putih mengambang di bawah layar. Tab aktif melebar menjadi kapsul
-/// hijau hutan berisi ikon dan nama, tab lain cukup ikonnya.
+/// Tab bar kaca hijau hutan yang mengambang di bawah layar. Setiap tab
+/// menampilkan ikon dan namanya; tab aktif berwarna kuning matahari dengan
+/// sorotan kaca di belakangnya.
 class GlassTabBar extends StatelessWidget {
   const GlassTabBar({super.key, required this.tabs, required this.index, required this.onSelect});
 
@@ -201,52 +302,43 @@ class GlassTabBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SafeArea(
     top: false,
-    minimum: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+    minimum: const EdgeInsets.fromLTRB(16, 0, 16, 12),
     child: DecoratedBox(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(36),
-        boxShadow: const [
-          BoxShadow(color: Color(0x241B4332), blurRadius: 32, offset: Offset(0, 14)),
-          BoxShadow(color: Color(0x0A1B4332), blurRadius: 2, offset: Offset(0, 1)),
-        ],
+        borderRadius: BorderRadius.circular(32),
+        boxShadow: const [BoxShadow(color: Color(0x400A382A), blurRadius: 32, offset: Offset(0, 14))],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(36),
+        borderRadius: BorderRadius.circular(32),
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
           child: Container(
-            height: 68,
-            padding: const EdgeInsets.all(8),
+            height: 72,
+            padding: const EdgeInsets.all(6),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(36),
-              color: const Color(0xEBFFFFFF),
-              border: Border.all(color: const Color(0xFFFFFFFF)),
+              borderRadius: BorderRadius.circular(32),
+              gradient: const LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0xE6124A37), Color(0xF20A382A)],
+              ),
+              border: Border.all(color: const Color(0x33FFFFFF)),
             ),
-            child: LayoutBuilder(
-              builder: (context, box) {
-                // Tab aktif mendapat dua bagian lebar, tab lain satu bagian.
-                final unit = box.maxWidth / (tabs.length + 1);
-                return Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (var i = 0; i < tabs.length; i++)
-                      AnimatedContainer(
-                        duration: const Duration(milliseconds: 320),
-                        curve: kEase,
-                        width: i == index ? unit * 2 : unit,
-                        child: _GlassTabButton(
-                          key: ValueKey('tab-${tabs[i].label}'),
-                          tab: tabs[i],
-                          selected: i == index,
-                          onTap: () {
-                            if (i != index) HapticFeedback.selectionClick();
-                            onSelect(i);
-                          },
-                        ),
-                      ),
-                  ],
-                );
-              },
+            child: Row(
+              children: [
+                for (var i = 0; i < tabs.length; i++)
+                  Expanded(
+                    child: _GlassTabButton(
+                      key: ValueKey('tab-${tabs[i].label}'),
+                      tab: tabs[i],
+                      selected: i == index,
+                      onTap: () {
+                        if (i != index) HapticFeedback.selectionClick();
+                        onSelect(i);
+                      },
+                    ),
+                  ),
+              ],
             ),
           ),
         ),
@@ -263,13 +355,7 @@ class _GlassTabButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? Colors.white : const Color(0xFF7A857D);
-    final icon = Badge(
-      isLabelVisible: tab.badge > 0,
-      label: Text('${tab.badge}'),
-      backgroundColor: const Color(0xFFD9483B),
-      child: Icon(selected ? tab.selectedIcon : tab.icon, size: 22, color: color),
-    );
+    final color = selected ? kSun : const Color(0xB3FFFFFF);
     return Semantics(
       button: true,
       selected: selected,
@@ -279,34 +365,29 @@ class _GlassTabButton extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 320),
+          duration: const Duration(milliseconds: 280),
           curve: kEase,
-          padding: const EdgeInsets.symmetric(horizontal: 12),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(28),
-            gradient: selected ? const LinearGradient(colors: [Color(0xFF2D6A4F), kForest]) : null,
+            borderRadius: BorderRadius.circular(26),
+            color: selected ? const Color(0x24FFFFFF) : Colors.transparent,
+            border: Border.all(color: selected ? const Color(0x29FFFFFF) : Colors.transparent),
           ),
-          child: Row(
+          child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              icon,
-              if (selected) ...[
-                const SizedBox(width: 8),
-                Flexible(
-                  child: Text(
-                    tab.label,
-                    maxLines: 1,
-                    overflow: TextOverflow.fade,
-                    softWrap: false,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white,
-                      letterSpacing: -.1,
-                    ),
-                  ),
-                ),
-              ],
+              Badge(
+                isLabelVisible: tab.badge > 0,
+                label: Text('${tab.badge}'),
+                backgroundColor: const Color(0xFFE5533D),
+                child: Icon(selected ? tab.selectedIcon : tab.icon, size: 22, color: color),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                tab.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 11, fontWeight: selected ? FontWeight.w800 : FontWeight.w600, color: color),
+              ),
             ],
           ),
         ),

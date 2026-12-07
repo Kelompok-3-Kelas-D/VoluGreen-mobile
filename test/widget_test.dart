@@ -49,10 +49,7 @@ void main() {
     await tester.ensureVisible(submit);
     await tester.tap(submit);
     await tester.pumpAndSettle();
-    expect(
-      find.text('Setujui Syarat & Ketentuan untuk mendaftar'),
-      findsOneWidget,
-    );
+    expect(find.text('Setujui Syarat & Ketentuan untuk mendaftar'), findsOneWidget);
     expect(find.text('Kota domisili'), findsOneWidget);
 
     await tester.ensureVisible(find.text('Penyelenggara'));
@@ -61,6 +58,59 @@ void main() {
     expect(find.text('Nama organisasi'), findsOneWidget);
     expect(find.text('Jenis organisasi'), findsOneWidget);
     expect(find.text('Kota (opsional)'), findsOneWidget);
+  });
+
+  testWidgets('setelah daftar, layar masuk terisi email dan kata sandi', (tester) async {
+    tester.view.physicalSize = const Size(412, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({});
+    final api = ApiClient(
+      client: MockClient((request) async {
+        expect(request.url.path, '/api/v1/auth/register/');
+        return http.Response(
+          jsonEncode({
+            'token': 'baru',
+            'user': {'id': 9, 'username': 'sari@example.com', 'role': 'volunteer'},
+          }),
+          201,
+        );
+      }),
+    );
+    final auth = AuthProvider(api)..ready = true;
+    await pumpApp(tester, auth);
+    await tester.ensureVisible(find.text('Belum punya akun? Daftar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Belum punya akun? Daftar'));
+    await tester.pumpAndSettle();
+
+    Future<void> fill(String label, String value) async {
+      final field = find.widgetWithText(TextFormField, label);
+      await tester.ensureVisible(field);
+      await tester.enterText(field, value);
+    }
+
+    await fill('Nama lengkap', 'Sari Hijau');
+    await fill('Email', 'sari@example.com');
+    await fill('Nomor HP', '+62 812 3456 7890');
+    await fill('Kota domisili', 'Depok');
+    await fill('Kata sandi (minimal 8 karakter)', 'RahasiaHijau8');
+    await fill('Ulangi kata sandi', 'RahasiaHijau8');
+    await tester.ensureVisible(find.byType(CheckboxListTile));
+    await tester.tap(find.byType(CheckboxListTile));
+    final submit = find.widgetWithText(FilledButton, 'Daftar');
+    await tester.ensureVisible(submit);
+    await tester.tap(submit);
+    await tester.pumpAndSettle();
+
+    // Kembali ke layar masuk tanpa sesi, dengan kredensial sudah terisi.
+    expect(auth.user, isNull);
+    expect(find.text('Masuk ke akunmu'), findsOneWidget);
+    expect(find.text('sari@example.com'), findsOneWidget);
+    final password = tester.widget<EditableText>(
+      find.descendant(of: find.widgetWithText(TextFormField, 'Kata sandi'), matching: find.byType(EditableText)),
+    );
+    expect(password.controller.text, 'RahasiaHijau8');
   });
 
   testWidgets('sesi berakhir ketika pengguna menyimpan profil', (tester) async {
@@ -102,10 +152,7 @@ void main() {
           case '/api/v1/auth/me/':
             expect(request.method, 'PATCH');
             expect(request.headers['authorization'], 'Token organizer-token');
-            expect(
-              jsonDecode(request.body),
-              containsPair('organization_type', 'campus'),
-            );
+            expect(jsonDecode(request.body), containsPair('organization_type', 'campus'));
             return http.Response('{"detail":"Token tidak valid."}', 401);
           default:
             return http.Response('[]', 200);
@@ -115,14 +162,8 @@ void main() {
     final auth = AuthProvider(api)..ready = true;
     await pumpApp(tester, auth);
 
-    await tester.enterText(
-      find.widgetWithText(TextFormField, 'Email atau username'),
-      'organizer@example.com',
-    );
-    await tester.enterText(
-      find.widgetWithText(TextFormField, 'Kata sandi'),
-      'KataSandi',
-    );
+    await tester.enterText(find.widgetWithText(TextFormField, 'Email atau username'), 'organizer@example.com');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Kata sandi'), 'KataSandi');
     await tester.tap(find.text('Masuk'));
     await tester.pumpAndSettle();
     expect(find.text('Dashboard penyelenggara'), findsOneWidget);

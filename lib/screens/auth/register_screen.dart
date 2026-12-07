@@ -62,7 +62,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           'organization_description': _description.text.trim(),
         },
       });
-      if (mounted) Navigator.pop(context);
+      if (mounted) Navigator.pop(context, (_email.text.trim(), _password.text));
     } on ApiException catch (error) {
       if (mounted) setState(() => _error = error);
     } finally {

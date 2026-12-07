@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../widgets/common.dart';
+import '../widgets/photo_credits.dart';
 
 /// Kebijakan privasi VoluGreen. Isinya sama dengan PRIVACY.md di repositori.
 class PrivacyScreen extends StatelessWidget {
@@ -87,7 +88,10 @@ class PrivacyScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: kInk)),
+                        Text(
+                          title,
+                          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: kInk),
+                        ),
                         const SizedBox(height: 4),
                         Text(body, style: const TextStyle(fontSize: 14, height: 1.5, color: kInkSecondary)),
                       ],
@@ -97,6 +101,60 @@ class PrivacyScreen extends StatelessWidget {
               ),
             ),
           ),
+        const SizedBox(height: 12),
+        const Text(
+          'Kredit foto',
+          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, letterSpacing: -.4, color: kInk),
+        ),
+        const SizedBox(height: 4),
+        const Text(
+          'Foto sampul kegiatan berasal dari Wikimedia Commons dan dipakai sesuai lisensinya. '
+          'Foto pepohonan di layar masuk sama dengan situs web VoluGreen.',
+          style: TextStyle(fontSize: 13, height: 1.5, color: kInkSecondary),
+        ),
+        const SizedBox(height: 12),
+        AppCard(
+          margin: EdgeInsets.zero,
+          child: Column(
+            children: [
+              for (final (i, c) in photoCredits.indexed) ...[
+                if (i > 0) const Divider(indent: 76),
+                Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Row(
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(10),
+                        child: Image.asset('assets/activities/${c.file}', width: 52, height: 40, fit: BoxFit.cover),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              c.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: kInk),
+                            ),
+                            Text(
+                              '${c.author} · ${c.license}',
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontSize: 12, color: kInkMuted),
+                            ),
+                            SelectableText(c.source, maxLines: 1, style: const TextStyle(fontSize: 11, color: kGreen)),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
       ],
     ),
   );

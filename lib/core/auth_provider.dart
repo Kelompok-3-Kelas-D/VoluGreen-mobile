@@ -60,9 +60,10 @@ class AuthProvider extends ChangeNotifier {
     return true;
   }
 
+  /// Membuat akun baru tanpa langsung masuk. Pengguna kembali ke layar masuk
+  /// dengan kredensialnya sudah terisi, jadi sesi baru dimulai lewat [login].
   Future<void> register(Map<String, dynamic> body) async {
-    final result = await api.postPublic('auth/register/', body);
-    await _startSession(result);
+    await api.postPublic('auth/register/', body);
   }
 
   Future<void> _startSession(dynamic result) async {
