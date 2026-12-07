@@ -141,14 +141,6 @@ class _ExploreScreenState extends State<ExploreScreen> {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        if (!widget.guest)
-          const Padding(
-            padding: EdgeInsets.fromLTRB(24, 4, 24, 16),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: HeadlineText('Mau ', 'beraksi', tail: ' apa\nhari ini?', size: 28),
-            ),
-          ),
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 4, 20, 4),
           child: Row(
@@ -156,8 +148,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
               Expanded(
                 child: DecoratedBox(
                   decoration: const BoxDecoration(
-                    borderRadius: BorderRadius.all(Radius.circular(28)),
-                    boxShadow: [BoxShadow(color: Color(0x0F1B4332), blurRadius: 20, offset: Offset(0, 6))],
+                    borderRadius: BorderRadius.all(Radius.circular(16)),
+                    boxShadow: [BoxShadow(color: Color(0x0A000000), blurRadius: 16, offset: Offset(0, 4))],
                   ),
                   child: TextField(
                     controller: _search,
@@ -169,15 +161,15 @@ class _ExploreScreenState extends State<ExploreScreen> {
                       isDense: true,
                       contentPadding: const EdgeInsets.symmetric(vertical: 16),
                       border: const OutlineInputBorder(
-                        borderRadius: BorderRadius.all(Radius.circular(28)),
+                        borderRadius: BorderRadius.all(Radius.circular(16)),
                         borderSide: BorderSide.none,
                       ),
                       enabledBorder: const OutlineInputBorder(
-                        borderRadius: BorderRadius.all(Radius.circular(28)),
+                        borderRadius: BorderRadius.all(Radius.circular(16)),
                         borderSide: BorderSide.none,
                       ),
                       focusedBorder: const OutlineInputBorder(
-                        borderRadius: BorderRadius.all(Radius.circular(28)),
+                        borderRadius: BorderRadius.all(Radius.circular(16)),
                         borderSide: BorderSide(color: kLeaf, width: 1.5),
                       ),
                       suffixIcon: _search.text.isEmpty
@@ -345,9 +337,9 @@ class _SquareButton extends StatelessWidget {
     message: tooltip,
     child: Material(
       color: filled ? kForest : Colors.white,
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(16),
       child: InkWell(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(16),
         onTap: onPressed,
         child: SizedBox.square(dimension: 52, child: Icon(icon, size: 22, color: filled ? Colors.white : kInk)),
       ),
@@ -420,9 +412,7 @@ class ActivityCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Flexible(
-                      child: CoverPill(a.kategori, icon: Icons.eco_rounded, color: kForest),
-                    ),
+                    Flexible(child: CoverPill(a.kategori, color: kForest)),
                     const SizedBox(width: 8),
                     if (distanceKm != null)
                       CoverPill('${distanceKm!.toStringAsFixed(1)} km', icon: Icons.near_me_rounded, color: kLeaf),

@@ -13,9 +13,8 @@ const kSunInk = Color(0xFF1C2A1F);
 /// Hijau hutan situs web (`--green-deep`), dipakai untuk selubung foto.
 const kWebForest = Color(0xFF0A382A);
 
-/// Hijau daun untuk panel sorotan; teks putih di atasnya tetap terbaca.
-const kLeaf = Color(0xFF1F8A53);
-const kLeafDeep = Color(0xFF0F5E37);
+/// Hijau aksen, sama dengan kGreen: satu hijau untuk teks dan penanda.
+const kLeaf = Color(0xFF17694A);
 
 /// Mint lembut untuk ubin ikon dan chip.
 const kMint = Color(0xFFE4F1E2);
@@ -36,8 +35,8 @@ const kGlassOnForest = Color(0x24FFFFFF);
 const kEase = Cubic(0.22, 1, 0.36, 1);
 
 const _shadow = [
-  BoxShadow(color: Color(0x0D1B4332), blurRadius: 28, offset: Offset(0, 10)),
-  BoxShadow(color: Color(0x081B4332), blurRadius: 3, offset: Offset(0, 1)),
+  BoxShadow(color: Color(0x0D000000), blurRadius: 28, offset: Offset(0, 10)),
+  BoxShadow(color: Color(0x08000000), blurRadius: 3, offset: Offset(0, 1)),
 ];
 
 /// Kartu standar: putih, sudut 20, bayangan lembut, garis setipis rambut.
@@ -46,7 +45,7 @@ class AppCard extends StatelessWidget {
     super.key,
     required this.child,
     this.margin = const EdgeInsets.all(4),
-    this.radius = 22,
+    this.radius = 20,
     this.clipBehavior,
   });
 
@@ -111,7 +110,7 @@ class ForestHero extends StatelessWidget {
     child: DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(radius),
-        boxShadow: const [BoxShadow(color: Color(0x2E0F5E37), blurRadius: 28, offset: Offset(0, 14))],
+        boxShadow: const [BoxShadow(color: Color(0x2E000000), blurRadius: 28, offset: Offset(0, 14))],
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(radius),
@@ -174,92 +173,6 @@ class ForestBackdrop extends StatelessWidget {
   );
 }
 
-/// Panel kaca buram seperti kartu login dan kartu "Mulai aksimu" di situs
-/// web: blur di belakangnya, garis tepi terang, dan bayangan lembut.
-class GlassPanel extends StatelessWidget {
-  const GlassPanel({
-    super.key,
-    required this.child,
-    this.dark = false,
-    this.radius = 28,
-    this.padding = const EdgeInsets.all(20),
-  });
-
-  final Widget child;
-
-  /// Gelap: hijau hutan transparan berteks putih. Terang: putih susu.
-  final bool dark;
-  final double radius;
-  final EdgeInsetsGeometry padding;
-
-  @override
-  Widget build(BuildContext context) {
-    final r = BorderRadius.circular(radius);
-    final body = Container(
-      padding: padding,
-      decoration: BoxDecoration(
-        borderRadius: r,
-        color: dark ? const Color(0xBD0A382A) : const Color(0xD6FFFFFF),
-        border: Border.all(color: dark ? const Color(0x4DFFFFFF) : const Color(0xB8FFFFFF)),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: dark ? const [Color(0xC70E4A37), Color(0xB30A382A)] : const [Color(0xE6FFFFFF), Color(0xC7FFFFFF)],
-        ),
-      ),
-      child: dark
-          ? OnForest(
-              child: DefaultTextStyle.merge(
-                style: const TextStyle(color: kOnForest),
-                child: IconTheme.merge(
-                  data: const IconThemeData(color: kOnForestMuted),
-                  child: child,
-                ),
-              ),
-            )
-          : child,
-    );
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: r,
-        boxShadow: const [BoxShadow(color: Color(0x38000000), blurRadius: 48, offset: Offset(0, 20))],
-      ),
-      child: ClipRRect(
-        borderRadius: r,
-        child: BackdropFilter(filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20), child: body),
-      ),
-    );
-  }
-}
-
-/// Kapsul kaca gelap dengan ikon tunas kuning, seperti "Ayo jaga lingkungan"
-/// di situs web.
-class SproutPill extends StatelessWidget {
-  const SproutPill(this.label, {super.key});
-  final String label;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-    decoration: BoxDecoration(
-      color: const Color(0x1FFFFFFF),
-      borderRadius: BorderRadius.circular(999),
-      border: Border.all(color: const Color(0x26FFFFFF)),
-    ),
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        const Icon(Icons.spa_outlined, size: 16, color: kSun),
-        const SizedBox(width: 8),
-        Text(
-          label,
-          style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700),
-        ),
-      ],
-    ),
-  );
-}
-
 /// Ikon garis di ubin mint bersudut lembut, seperti pintasan di beranda.
 class GlassIcon extends StatelessWidget {
   const GlassIcon(this.icon, {super.key, this.color = kLeaf, this.size = 36});
@@ -306,7 +219,7 @@ class GlassTabBar extends StatelessWidget {
     child: DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(32),
-        boxShadow: const [BoxShadow(color: Color(0x400A382A), blurRadius: 32, offset: Offset(0, 14))],
+        boxShadow: const [BoxShadow(color: Color(0x40000000), blurRadius: 32, offset: Offset(0, 14))],
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(32),
@@ -317,12 +230,8 @@ class GlassTabBar extends StatelessWidget {
             padding: const EdgeInsets.all(6),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(32),
-              gradient: const LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [Color(0xE6124A37), Color(0xF20A382A)],
-              ),
-              border: Border.all(color: const Color(0x33FFFFFF)),
+              color: const Color(0xEB0A382A),
+              border: Border.all(color: const Color(0x29FFFFFF)),
             ),
             child: Row(
               children: [
@@ -452,8 +361,8 @@ PreferredSizeWidget greetingBar(String name, {String eyebrow = 'Halo, relawan', 
               style: const TextStyle(
                 color: Color(0xFF14211A),
                 fontSize: 17,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -.4,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -.3,
               ),
             ),
           ],
@@ -462,61 +371,6 @@ PreferredSizeWidget greetingBar(String name, {String eyebrow = 'Halo, relawan', 
     ],
   ),
 );
-
-/// Judul dua warna: [lead] gelap, [accent] hijau daun, lalu [tail].
-class HeadlineText extends StatelessWidget {
-  const HeadlineText(this.lead, this.accent, {super.key, this.tail = '', this.size = 30});
-  final String lead;
-  final String accent;
-  final String tail;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) => Text.rich(
-    TextSpan(
-      text: lead,
-      children: [
-        TextSpan(
-          text: accent,
-          style: const TextStyle(color: kLeaf),
-        ),
-        TextSpan(text: tail),
-      ],
-    ),
-    style: TextStyle(
-      color: const Color(0xFF14211A),
-      fontSize: size,
-      height: 1.1,
-      fontWeight: FontWeight.w800,
-      letterSpacing: -size * .04,
-    ),
-  );
-}
-
-/// Tombol utama berbentuk kapsul hijau hutan dengan lingkaran panah di
-/// ujung kanan.
-class ArrowPillButton extends StatelessWidget {
-  const ArrowPillButton({super.key, required this.label, required this.onPressed});
-  final String label;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) => FilledButton(
-    onPressed: onPressed,
-    style: FilledButton.styleFrom(minimumSize: const Size(0, 56), padding: const EdgeInsets.only(left: 24, right: 6)),
-    child: Row(
-      children: [
-        Expanded(child: Text(label)),
-        Container(
-          width: 44,
-          height: 44,
-          decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0x26FFFFFF)),
-          child: const Icon(Icons.arrow_forward_rounded, size: 20),
-        ),
-      ],
-    ),
-  );
-}
 
 /// Pembungkus lama, kini tanpa dekorasi karena tab bar menggambar dirinya sendiri.
 class AppNavBar extends StatelessWidget {

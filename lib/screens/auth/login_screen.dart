@@ -119,9 +119,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 20),
-                    const Align(alignment: Alignment.centerLeft, child: SproutPill('Ayo jaga lingkungan')),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 28),
                     const Text.rich(
                       TextSpan(
                         text: 'Aksi kecil hari ini, ',
@@ -130,7 +128,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             text: 'bumi lebih hijau',
                             style: TextStyle(color: kSun),
                           ),
-                          TextSpan(text: ' esok.'),
+                          TextSpan(text: ' esok'),
                         ],
                       ),
                       style: TextStyle(
@@ -156,7 +154,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 'Masuk ke akunmu',
                                 style: TextStyle(
                                   fontSize: 22,
-                                  fontWeight: FontWeight.w800,
+                                  fontWeight: FontWeight.w700,
                                   letterSpacing: -.6,
                                   color: kInk,
                                 ),
@@ -211,8 +209,8 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                       ),
                     ),
-                    const SizedBox(height: 16),
-                    _GuestCard(onTap: _busy ? null : _openGuest),
+                    const SizedBox(height: 8),
+                    _GuestLink(onTap: _busy ? null : _openGuest),
                     const SizedBox(height: 8),
                     Center(
                       child: TextButton(
@@ -262,73 +260,37 @@ class _SunButton extends StatelessWidget {
   );
 }
 
-/// Kartu hijau hutan seperti "Mulai aksimu" di situs web: pintasan mode tamu.
-class _GuestCard extends StatelessWidget {
-  const _GuestCard({required this.onTap});
+/// Pintasan mode tamu sebagai tautan tenang di bawah form, supaya tidak
+/// bersaing dengan tombol Masuk.
+class _GuestLink extends StatelessWidget {
+  const _GuestLink({required this.onTap});
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    child: GestureDetector(
-      onTap: onTap,
-      child: const _SolidCard(
-        dark: true,
-        padding: EdgeInsets.all(18),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'MULAI AKSIMU',
-              style: TextStyle(color: kSun, fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 1.4),
-            ),
-            SizedBox(height: 8),
-            Text(
-              'Lihat kegiatan tanpa masuk',
-              style: TextStyle(fontSize: 18, height: 1.2, fontWeight: FontWeight.w800, letterSpacing: -.4),
-            ),
-            SizedBox(height: 10),
-            Row(
-              children: [
-                Text(
-                  'Jelajahi kegiatan',
-                  style: TextStyle(color: kSun, fontWeight: FontWeight.w800),
-                ),
-                SizedBox(width: 6),
-                Icon(Icons.north_east_rounded, size: 16, color: kSun),
-              ],
-            ),
-          ],
-        ),
-      ),
-    ),
+  Widget build(BuildContext context) => TextButton.icon(
+    onPressed: onTap,
+    iconAlignment: IconAlignment.end,
+    style: TextButton.styleFrom(foregroundColor: kSun, minimumSize: const Size(0, 48)),
+    icon: const Icon(Icons.north_east_rounded, size: 16),
+    label: const Text('Lihat kegiatan tanpa masuk', textAlign: TextAlign.center),
   );
 }
 
-/// Kartu padat tanpa efek buram: putih untuk form, hijau hutan untuk pintasan.
+/// Kartu putih padat untuk form, tanpa efek buram.
 class _SolidCard extends StatelessWidget {
-  const _SolidCard({required this.child, this.dark = false, this.padding = const EdgeInsets.all(20)});
+  const _SolidCard({required this.child, this.padding = const EdgeInsets.all(20)});
   final Widget child;
-  final bool dark;
   final EdgeInsetsGeometry padding;
 
   @override
   Widget build(BuildContext context) => Container(
     padding: padding,
     decoration: BoxDecoration(
-      color: dark ? kWebForest : Colors.white,
+      color: Colors.white,
       borderRadius: BorderRadius.circular(24),
-      border: Border.all(color: dark ? const Color(0x33FFFFFF) : Colors.white),
       boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 32, offset: Offset(0, 14))],
     ),
-    child: dark
-        ? OnForest(
-            child: DefaultTextStyle.merge(
-              style: const TextStyle(color: Colors.white),
-              child: child,
-            ),
-          )
-        : child,
+    child: child,
   );
 }
 

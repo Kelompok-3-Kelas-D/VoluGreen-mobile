@@ -66,7 +66,7 @@ class PrivacyScreen extends StatelessWidget {
               const SizedBox(height: 12),
               const Text(
                 'Datamu dipakai untuk kegiatan relawan, bukan untuk iklan',
-                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: -.6, height: 1.2),
+                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, letterSpacing: -.6, height: 1.2),
               ),
               const SizedBox(height: 8),
               Text('Berlaku sejak $updated', style: const TextStyle(color: kOnForestMuted, fontSize: 13)),
@@ -104,7 +104,7 @@ class PrivacyScreen extends StatelessWidget {
         const SizedBox(height: 12),
         const Text(
           'Kredit foto',
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, letterSpacing: -.4, color: kInk),
+          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, letterSpacing: -.4, color: kInk),
         ),
         const SizedBox(height: 4),
         const Text(

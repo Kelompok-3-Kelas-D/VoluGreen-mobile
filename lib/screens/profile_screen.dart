@@ -75,7 +75,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     children: [
                       Text(
                         name,
-                        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, letterSpacing: -.5),
+                        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -.5),
                       ),
                       const SizedBox(height: 2),
                       Text(

@@ -165,7 +165,7 @@ class OrganizerActivitiesScreenState extends State<OrganizerActivitiesScreen> {
               return RefreshIndicator(
                 onRefresh: reload,
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 88),
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 104),
                   physics: const AlwaysScrollableScrollPhysics(),
                   children: [
                     Padding(
@@ -240,7 +240,7 @@ class _OrganizerActivityCard extends StatelessWidget {
                     Row(
                       children: [
                         Flexible(
-                          child: CoverPill(a.kategori, icon: Icons.eco_rounded, color: kForest),
+                          child: CoverPill(a.kategori, color: kForest),
                         ),
                       ],
                     ),
@@ -253,8 +253,8 @@ class _OrganizerActivityCard extends StatelessWidget {
                         color: Colors.white,
                         fontSize: 18,
                         height: 1.2,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -.4,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -.3,
                       ),
                     ),
                     StatusChip(a.status, a.statusLabel),

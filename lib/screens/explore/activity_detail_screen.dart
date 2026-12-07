@@ -107,7 +107,7 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
                         spacing: 8,
                         runSpacing: 8,
                         children: [
-                          CoverPill(a.kategori, icon: Icons.eco_rounded, color: kForest),
+                          CoverPill(a.kategori, color: kForest),
                           CoverPill(
                             a.sudahLewat ? 'Sudah berlalu' : 'Sisa kuota ${a.sisaKuota}/${a.kuota}',
                             icon: Icons.groups_rounded,

@@ -218,56 +218,54 @@ class StatusChip extends StatelessWidget {
   );
 }
 
-/// Kisi dua kolom untuk [StatTile]. Tinggi tiap baris mengikuti isinya,
-/// sehingga tidak terpotong saat ukuran huruf sistem diperbesar.
+/// Angka ringkasan dalam satu kartu, dua kolom dipisah garis tipis. Bila
+/// jumlahnya ganjil, angka terakhir mengisi satu baris penuh.
 class StatGrid extends StatelessWidget {
   const StatGrid({super.key, required this.children});
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      for (var i = 0; i < children.length; i += 2) ...[
-        if (i > 0) const SizedBox(height: 12),
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(child: children[i]),
-              const SizedBox(width: 12),
-              Expanded(child: i + 1 < children.length ? children[i + 1] : const SizedBox()),
-            ],
+  Widget build(BuildContext context) => AppCard(
+    margin: EdgeInsets.zero,
+    child: Column(
+      children: [
+        for (var i = 0; i < children.length; i += 2) ...[
+          if (i > 0) const Divider(height: 1),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: children[i]),
+                if (i + 1 < children.length) ...[const VerticalDivider(width: 1), Expanded(child: children[i + 1])],
+              ],
+            ),
           ),
-        ),
+        ],
       ],
-    ],
+    ),
   );
 }
 
-/// Kartu angka: label, angka besar, tanpa ikon hiasan.
+/// Satu angka di [StatGrid]: angka besar lalu labelnya.
 class StatTile extends StatelessWidget {
   const StatTile(this.label, this.value, {super.key});
   final String label;
   final Object value;
 
   @override
-  Widget build(BuildContext context) => AppCard(
-    margin: EdgeInsets.zero,
-    child: Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.end,
-        children: [
-          Text(
-            '$value',
-            style: Theme.of(context).textTheme.headlineMedium
-                ?.copyWith(color: kInk, fontFeatures: kTabular, height: 1.1),
-          ),
-          const SizedBox(height: 4),
-          Text(label, style: const TextStyle(color: kInkSecondary, fontSize: 13)),
-        ],
-      ),
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.all(16),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.end,
+      children: [
+        Text(
+          '$value',
+          style: Theme.of(context).textTheme.headlineMedium?.copyWith(color: kInk, fontFeatures: kTabular, height: 1.1),
+        ),
+        const SizedBox(height: 4),
+        Text(label, style: const TextStyle(color: kInkSecondary, fontSize: 13)),
+      ],
     ),
   );
 }
@@ -291,21 +289,21 @@ class StatusBreakdown extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (title != null) ...[
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                title!,
-                style: const TextStyle(color: kInk, fontSize: 15, fontWeight: FontWeight.w600),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  title!,
+                  style: const TextStyle(color: kInk, fontSize: 15, fontWeight: FontWeight.w600),
+                ),
               ),
-            ),
-            Text(
-              '$total total',
-              style: const TextStyle(color: kInkMuted, fontSize: 12, fontFeatures: kTabular),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
+              Text(
+                '$total total',
+                style: const TextStyle(color: kInkMuted, fontSize: 12, fontFeatures: kTabular),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
         ],
         ClipRRect(
           borderRadius: BorderRadius.circular(4),
