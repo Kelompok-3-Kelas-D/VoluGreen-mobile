@@ -45,6 +45,13 @@ Tamu (belum masuk) dapat melihat daftar, peta, dan detail kegiatan.
 
 Kode bersama: `lib/core` (klien HTTP, model, state sesi) dan `lib/widgets` (daftar async, chip status, dialog).
 
+## 🌱 Modul 1 — Autentikasi & Profil
+
+- Relawan dan penyelenggara bisa mendaftar dari aplikasi. Relawan mengisi kota domisili, sementara penyelenggara memilih jenis organisasi dan menunggu verifikasi admin.
+- Pengguna masuk dengan email atau username. Aplikasi membuka beranda sesuai peran akun, termasuk panel admin untuk akun staf yang sudah ada.
+- Profil menampilkan data akun dan status verifikasi organisasi. Relawan dan penyelenggara bisa mengubah profil, dan semua peran bisa mengganti kata sandi atau keluar.
+- Aplikasi memulihkan sesi saat dibuka dan menyimpan token pengganti setelah kata sandi diperbarui. Tamu bisa membuka Jelajah dari layar masuk.
+
 ## ⚙️ Modul 5 — Admin Panel & Integrasi Data
 
 | File (`lib/screens/admin/`) | Isi |
@@ -70,10 +77,9 @@ Tes: `test/admin/` (model, service dengan backend tiruan, widget). Tes live ke s
 
 ## ▶️ Menjalankan
 
-1. Jalankan backend (lihat README repo web): `python manage.py runserver 0.0.0.0:8000`.
-2. `flutter pub get`
-3. Emulator Android (default memakai `http://10.0.2.2:8000`):
-   `flutter run`
-   Perangkat fisik / server PWS:
-   `flutter run --dart-define=API_BASE=https://rayhan-fairuz51-volugreen.pws.cs.ui.ac.id`
-4. Analisis & tes: `flutter analyze` dan `flutter test`.
+1. Jalankan `flutter pub get`.
+2. Buka emulator atau hubungkan perangkat, lalu jalankan `flutter run`. Aplikasi memakai server PWS secara default.
+3. Untuk memakai server lain, berikan alamat backend yang menyediakan `/api/v1/` melalui `flutter run --dart-define=API_BASE=<alamat-server>`.
+4. Jalankan `flutter analyze` dan `flutter test` untuk memeriksa aplikasi.
+
+Untuk uji lokal di browser, jalankan `flutter run -d chrome`. Server pengembangan Flutter meneruskan permintaan `/api/v1/` ke PWS melalui konfigurasi `web_dev_config.yaml`.

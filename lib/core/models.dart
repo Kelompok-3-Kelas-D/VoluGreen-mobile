@@ -8,6 +8,7 @@ class AppUser {
     required this.username,
     required this.name,
     required this.role,
+    this.email = '',
     this.phone = '',
     this.city = '',
     this.organizationType = '',
@@ -17,6 +18,7 @@ class AppUser {
 
   final int id;
   final String username;
+  final String email;
   final String name;
 
   /// `volunteer`, `organizer`, atau `admin`.
@@ -36,6 +38,7 @@ class AppUser {
         username: j['username'] as String,
         name: (j['name'] ?? '') as String,
         role: (j['role'] ?? 'volunteer') as String,
+        email: (j['email'] ?? '') as String,
         phone: (j['phone_number'] ?? '') as String,
         city: (j['city'] ?? '') as String,
         organizationType: (j['organization_type'] ?? '') as String,

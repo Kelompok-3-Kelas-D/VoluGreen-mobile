@@ -4,86 +4,145 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'api_client.dart';
 import 'models.dart';
 
-/// Menyimpan sesi (token + profil) dan menjadi satu-satunya pemilik [ApiClient].
 class AuthProvider extends ChangeNotifier {
   AuthProvider(this.api) {
     api.onUnauthorized = _expire;
   }
 
+  static const _tokenKey = 'token';
   final ApiClient api;
   AppUser? user;
   bool ready = false;
+  String? restoreError;
+  bool _restoring = false;
+  int _profileRequest = 0;
 
   bool get loggedIn => user != null;
 
-  /// Memulihkan sesi dari penyimpanan lokal saat aplikasi dibuka.
   Future<void> restore() async {
-    final prefs = await SharedPreferences.getInstance();
-    api.token = prefs.getString('token');
-    if (api.token != null) {
-      try {
-        user = AppUser.fromJson(await api.get('auth/me/') as Map<String, dynamic>);
-      } on ApiException catch (e) {
-        if (e.unauthorized) await _clear(prefs);
-      }
+    if (_restoring) return;
+    _restoring = true;
+    if (ready) {
+      ready = false;
+      restoreError = null;
+      notifyListeners();
     }
-    ready = true;
-    notifyListeners();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      api.token = prefs.getString(_tokenKey);
+      if (api.token != null) await refreshProfile();
+    } on ApiException catch (error) {
+      if (!error.unauthorized) restoreError = error.message;
+    } on Exception {
+      restoreError = 'Sesi tersimpan tidak dapat dibuka.';
+    } finally {
+      _restoring = false;
+      ready = true;
+      notifyListeners();
+    }
   }
 
   Future<void> login(String username, String password) async {
-    final res = await api.post('auth/login/', {'username': username, 'password': password})
-        as Map<String, dynamic>;
-    await _startSession(res);
+    final result = await api.postPublic('auth/login/', {
+      'username': username,
+      'password': password,
+    });
+    await _startSession(result);
   }
 
   Future<void> register(Map<String, dynamic> body) async {
-    final res = await api.post('auth/register/', body) as Map<String, dynamic>;
-    await _startSession(res);
+    final result = await api.postPublic('auth/register/', body);
+    await _startSession(result);
   }
 
-  Future<void> _startSession(Map<String, dynamic> res) async {
-    api.token = res['token'] as String;
-    user = AppUser.fromJson(res['user'] as Map<String, dynamic>);
-    (await SharedPreferences.getInstance()).setString('token', api.token!);
+  Future<void> _startSession(dynamic result) async {
+    final token = _readToken(result);
+    final profile = _readUser(result['user']);
+    final prefs = await SharedPreferences.getInstance();
+    api.token = token;
+    user = profile;
+    await prefs.setString(_tokenKey, token);
     notifyListeners();
   }
 
   Future<void> refreshProfile() async {
-    user = AppUser.fromJson(await api.get('auth/me/') as Map<String, dynamic>);
-    notifyListeners();
+    final session = api.sessionRevision;
+    final request = ++_profileRequest;
+    final result = await api.get('auth/me/');
+    _updateUser(result, session, request);
   }
 
   Future<void> updateProfile(Map<String, dynamic> body) async {
-    user = AppUser.fromJson(await api.patch('auth/me/', body) as Map<String, dynamic>);
+    final session = api.sessionRevision;
+    final request = ++_profileRequest;
+    final result = await api.patch('auth/me/', body);
+    _updateUser(result, session, request);
+  }
+
+  void _updateUser(dynamic result, int session, int request) {
+    if (session != api.sessionRevision || request != _profileRequest) return;
+    user = _readUser(result);
     notifyListeners();
   }
 
-  Future<void> changePassword(String old, String next) async {
-    final res = await api.post('auth/password/',
-        {'old_password': old, 'new_password1': next, 'new_password2': next}) as Map<String, dynamic>;
-    api.token = res['token'] as String; // token lama dicabut server
-    (await SharedPreferences.getInstance()).setString('token', api.token!);
+  Future<void> changePassword(
+    String old,
+    String next,
+    String confirmation,
+  ) async {
+    final prefs = await SharedPreferences.getInstance();
+    final session = api.sessionRevision;
+    final result = await api.post('auth/password/', {
+      'old_password': old,
+      'new_password1': next,
+      'new_password2': confirmation,
+    });
+    if (session != api.sessionRevision) return;
+    final token = _readToken(result);
+    api.token = token;
+    await prefs.setString(_tokenKey, token);
   }
 
   Future<void> logout() async {
+    final session = api.sessionRevision;
     try {
-      await api.post('auth/logout/');
+      if (api.token != null) await api.post('auth/logout/');
     } on ApiException {
-      // tetap keluar secara lokal walau server tidak terjangkau
+      // Keluar dari perangkat ini juga saat server tidak dapat dihubungi.
     }
-    await _clear(await SharedPreferences.getInstance());
-    notifyListeners();
+    if (session == api.sessionRevision) await _expire();
   }
+
+  Future<void> discardRestoredSession() => _expire();
 
   Future<void> _expire() async {
-    await _clear(await SharedPreferences.getInstance());
-    notifyListeners();
-  }
-
-  Future<void> _clear(SharedPreferences prefs) async {
     api.token = null;
     user = null;
-    await prefs.remove('token');
+    restoreError = null;
+    final prefs = await SharedPreferences.getInstance();
+    try {
+      await prefs.remove(_tokenKey);
+    } finally {
+      notifyListeners();
+    }
+  }
+
+  String _readToken(dynamic result) {
+    if (result is Map) {
+      final token = result['token'];
+      if (token is String && token.isNotEmpty) return token;
+    }
+    throw ApiException('Token sesi tidak diterima dari server.');
+  }
+
+  AppUser _readUser(dynamic result) {
+    if (result is Map<String, dynamic>) {
+      try {
+        return AppUser.fromJson(result);
+      } on TypeError {
+        throw ApiException('Data profil dari server tidak lengkap.');
+      }
+    }
+    throw ApiException('Data profil dari server tidak ditemukan.');
   }
 }

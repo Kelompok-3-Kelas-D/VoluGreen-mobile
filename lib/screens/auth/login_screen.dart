@@ -5,6 +5,7 @@ import '../../core/api_client.dart';
 import '../../core/auth_provider.dart';
 import '../../widgets/common.dart';
 import '../explore/explore_screen.dart';
+import 'auth_form.dart';
 import 'register_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -15,21 +16,32 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  final _user = TextEditingController();
-  final _pass = TextEditingController();
+  final _form = GlobalKey<FormState>();
+  final _username = TextEditingController();
+  final _password = TextEditingController();
   bool _busy = false;
-  bool _hide = true;
-  String? _error;
+  ApiException? _error;
+
+  @override
+  void dispose() {
+    _username.dispose();
+    _password.dispose();
+    super.dispose();
+  }
 
   Future<void> _submit() async {
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
+    if (_busy) return;
+    setState(() => _error = null);
+    if (!_form.currentState!.validate()) return;
+    FocusScope.of(context).unfocus();
+    setState(() => _busy = true);
     try {
-      await context.read<AuthProvider>().login(_user.text.trim(), _pass.text);
-    } on ApiException catch (e) {
-      if (mounted) setState(() => _error = e.message);
+      await context.read<AuthProvider>().login(
+        _username.text.trim(),
+        _password.text,
+      );
+    } on ApiException catch (error) {
+      if (mounted) setState(() => _error = error);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -37,68 +49,125 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                const Icon(Icons.eco, size: 56, color: kGreen),
-                const SizedBox(height: 8),
-                Text('VoluGreen',
-                    textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineMedium),
-                const Text('Temukan kegiatan volunteer sustainable living',
-                    textAlign: TextAlign.center),
-                const SizedBox(height: 28),
-                TextField(
-                  controller: _user,
-                  keyboardType: TextInputType.emailAddress,
-                  decoration: const InputDecoration(labelText: 'Email atau username'),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: _pass,
-                  obscureText: _hide,
-                  onSubmitted: (_) => _submit(),
-                  decoration: InputDecoration(
-                    labelText: 'Kata sandi',
-                    suffixIcon: IconButton(
-                      icon: Icon(_hide ? Icons.visibility : Icons.visibility_off),
-                      onPressed: () => setState(() => _hide = !_hide),
+      backgroundColor: authBackground,
+      body: AutofillGroup(
+        child: Form(
+          key: _form,
+          child: AuthFormBody(
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(24),
+                child: DecoratedBox(
+                  decoration: const BoxDecoration(
+                    color: authGreen,
+                    image: DecorationImage(
+                      image: AssetImage('assets/volugreen_auth.jpg'),
+                      fit: BoxFit.cover,
+                      colorFilter: ColorFilter.mode(
+                        Color(0xCC0B3B2E),
+                        BlendMode.srcOver,
+                      ),
+                    ),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 18, 20, 22),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            const CircleAvatar(
+                              radius: 16,
+                              backgroundColor: authYellow,
+                              foregroundColor: authGreen,
+                              child: Icon(Icons.eco_outlined, size: 20),
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              'VoluGreen',
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 18),
+                        Text(
+                          'Masuk dan lanjutkan aksimu',
+                          style: theme.textTheme.headlineSmall?.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
-                if (_error != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 12),
-                    child: Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
-                  ),
-                const SizedBox(height: 20),
-                FilledButton(
-                  onPressed: _busy ? null : _submit,
-                  child: _busy
-                      ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                      : const Text('Masuk'),
+              ),
+              const SizedBox(height: 24),
+              TextFormField(
+                controller: _username,
+                enabled: !_busy,
+                autofillHints: const [AutofillHints.username],
+                autocorrect: false,
+                keyboardType: TextInputType.emailAddress,
+                textInputAction: TextInputAction.next,
+                validator: requiredText,
+                decoration: InputDecoration(
+                  labelText: 'Email atau username',
+                  errorText: fieldError(_error, 'username'),
                 ),
-                TextButton(
-                  onPressed: () => Navigator.push(
-                      context, MaterialPageRoute(builder: (_) => const RegisterScreen())),
-                  child: const Text('Belum punya akun? Daftar'),
-                ),
-                const Divider(),
-                TextButton.icon(
-                  icon: const Icon(Icons.travel_explore),
-                  onPressed: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (_) => const Scaffold(
-                              body: SafeArea(child: ExploreScreen(guest: true))))),
-                  label: const Text('Lihat kegiatan tanpa masuk'),
-                ),
-              ]),
-            ),
+              ),
+              const SizedBox(height: 12),
+              AuthPasswordField(
+                controller: _password,
+                label: 'Kata sandi',
+                enabled: !_busy,
+                errorText: fieldError(_error, 'password'),
+                onSubmitted: (_) => _submit(),
+              ),
+              const SizedBox(height: 16),
+              AuthFormError(_error, fields: const {'username', 'password'}),
+              FilledButton(
+                style: FilledButton.styleFrom(backgroundColor: authGreen),
+                onPressed: _busy ? null : _submit,
+                child: Text(_busy ? 'Sedang masuk…' : 'Masuk'),
+              ),
+              TextButton(
+                onPressed: _busy
+                    ? null
+                    : () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const RegisterScreen(),
+                        ),
+                      ),
+                child: const Text('Belum punya akun? Daftar'),
+              ),
+              const Divider(),
+              TextButton.icon(
+                icon: const Icon(Icons.travel_explore),
+                onPressed: _busy
+                    ? null
+                    : () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => Scaffold(
+                            appBar: AppBar(
+                              title: const Text('Jelajahi kegiatan'),
+                            ),
+                            body: const SafeArea(
+                              child: ExploreScreen(guest: true),
+                            ),
+                          ),
+                        ),
+                      ),
+                label: const Text('Lihat kegiatan tanpa masuk'),
+              ),
+            ],
           ),
         ),
       ),
