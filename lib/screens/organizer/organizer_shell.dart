@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 
-import '../../core/api_client.dart';
-import '../../widgets/common.dart';
 import '../profile_screen.dart';
 import 'activity_form_screen.dart';
 import 'organizer_activities_screen.dart';
+import 'organizer_models.dart';
+import 'organizer_service.dart';
+import 'organizer_summary_page.dart';
 
 /// Kerangka navigasi penyelenggara: Ringkasan, Kegiatan, Profil.
+/// Tab Kegiatan memakai badge jumlah hal yang perlu ditindak (`GET organizer/summary/`).
 class OrganizerShell extends StatefulWidget {
   const OrganizerShell({super.key});
 
@@ -16,120 +17,92 @@ class OrganizerShell extends StatefulWidget {
 }
 
 class _OrganizerShellState extends State<OrganizerShell> {
-  int _index = 0;
+  late final _service = OrganizerService.of(context);
+  final _activitiesKey = GlobalKey<OrganizerActivitiesScreenState>();
+  int _index = OrganizerPage.summary;
+  OrganizerSummary? _summary;
+
   static const _titles = ['Dashboard penyelenggara', 'Kegiatan saya', 'Profil'];
 
   @override
+  void initState() {
+    super.initState();
+    _refreshSummary();
+  }
+
+  /// Badge bersifat pelengkap: galat jaringan di sini diabaikan karena
+  /// setiap halaman sudah menampilkan galatnya sendiri.
+  Future<void> _refreshSummary() async {
+    try {
+      final s = await _service.summary();
+      if (mounted) setState(() => _summary = s);
+    } catch (_) {}
+  }
+
+  void _open(int page) {
+    setState(() => _index = page);
+    _refreshSummary();
+  }
+
+  Future<void> _submitActivity() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const ActivityFormScreen()),
+    );
+    await _activitiesKey.currentState?.reload();
+    _refreshSummary();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final todo = _summary?.totalTindakan ?? 0;
     return Scaffold(
       appBar: AppBar(title: Text(_titles[_index])),
       body: IndexedStack(
         index: _index,
         children: [
-          OrganizerSummaryScreen(active: _index == 0),
-          OrganizerActivitiesScreen(active: _index == 1),
+          OrganizerSummaryPage(
+            active: _index == OrganizerPage.summary,
+            onOpen: _open,
+            onChanged: _refreshSummary,
+          ),
+          OrganizerActivitiesScreen(
+            key: _activitiesKey,
+            active: _index == OrganizerPage.activities,
+            onChanged: _refreshSummary,
+          ),
           const ProfileScreen(),
         ],
       ),
-      floatingActionButton: _index == 1
+      floatingActionButton: _index == OrganizerPage.activities
           ? FloatingActionButton.extended(
               icon: const Icon(Icons.add),
               label: const Text('Ajukan kegiatan'),
-              onPressed: () async {
-                await Navigator.push(context, MaterialPageRoute(builder: (_) => const ActivityFormScreen()));
-                setState(() => _index = 1); // memicu muat ulang daftar
-              },
+              onPressed: _submitActivity,
             )
           : null,
-      bottomNavigationBar: AppNavBar(
-        child: NavigationBar(
-          selectedIndex: _index,
-          onDestinationSelected: (i) => setState(() => _index = i),
-          destinations: const [
-            NavigationDestination(icon: Icon(Icons.dashboard_outlined), label: 'Ringkasan'),
-            NavigationDestination(icon: Icon(Icons.event_note_outlined), label: 'Kegiatan'),
-            NavigationDestination(icon: Icon(Icons.person_outline), label: 'Profil'),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class OrganizerSummaryScreen extends StatefulWidget {
-  const OrganizerSummaryScreen({super.key, required this.active});
-  final bool active;
-
-  @override
-  State<OrganizerSummaryScreen> createState() => _OrganizerSummaryScreenState();
-}
-
-class _OrganizerSummaryScreenState extends State<OrganizerSummaryScreen> {
-  late Future<Map<String, dynamic>> _future = _load();
-
-  Future<Map<String, dynamic>> _load() async =>
-      await context.read<ApiClient>().get('organizer/summary/') as Map<String, dynamic>;
-
-  @override
-  void didUpdateWidget(covariant OrganizerSummaryScreen old) {
-    super.didUpdateWidget(old);
-    if (widget.active && !old.active)
-      setState(() {
-        _future = _load();
-      });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return FutureBuilder<Map<String, dynamic>>(
-      future: _future,
-      builder: (context, snap) {
-        if (snap.connectionState != ConnectionState.done) {
-          return const Center(child: CircularProgressIndicator());
-        }
-        if (snap.hasError) {
-          return ErrorState(
-            message: '${snap.error}',
-            onRetry: () => setState(() {
-              _future = _load();
-            }),
-          );
-        }
-        final s = snap.data!;
-        final status = s['organization_status'] as String?;
-        return RefreshIndicator(
-          onRefresh: () async => setState(() {
-            _future = _load();
-          }),
-          child: ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              if (status != 'verified')
-                AppCard(
-                  margin: const EdgeInsets.only(bottom: 12),
-                  child: ListTile(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                    leading: StatusDot(status == 'rejected' ? 'rejected' : 'pending'),
-                    minLeadingWidth: 8,
-                    title: Text(
-                      status == 'rejected' ? 'Verifikasi organisasi ditolak' : 'Organisasi menunggu verifikasi admin',
-                    ),
-                    subtitle: const Text('Kegiatan baru dapat terbit setelah organisasi terverifikasi'),
-                  ),
-                ),
-              StatGrid(
-                children: [
-                  StatTile('Total kegiatan', s['total_kegiatan']),
-                  StatTile('Menunggu tinjauan', s['draft']),
-                  StatTile('Terbit', s['terbit']),
-                  StatTile('Pendaftar menunggu', s['pendaftar_menunggu']),
-                  StatTile('Perlu laporan dampak', s['perlu_laporan_dampak']),
-                ],
-              ),
-            ],
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _index,
+        onDestinationSelected: _open,
+        destinations: [
+          const NavigationDestination(
+            icon: Icon(Icons.dashboard_outlined),
+            label: 'Ringkasan',
           ),
-        );
-      },
+          NavigationDestination(
+            icon: Badge(
+              isLabelVisible: todo > 0,
+              label: Text('$todo'),
+              child: const Icon(Icons.event_note_outlined),
+            ),
+            label: 'Kegiatan',
+          ),
+          const NavigationDestination(
+            icon: Icon(Icons.person_outline),
+            label: 'Profil',
+          ),
+        ],
+      ),
     );
   }
 }

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 
 import '../../core/api_client.dart';
 import '../../core/models.dart';
@@ -7,115 +6,301 @@ import '../../widgets/common.dart';
 import 'activity_form_screen.dart';
 import 'applications_screen.dart';
 import 'impact_screen.dart';
+import 'organizer_models.dart';
+import 'organizer_service.dart';
 
-/// Modul 4: daftar kegiatan milik organizer + aksi (edit draft, hapus, pendaftar, dampak).
+/// Modul 4: daftar kegiatan milik penyelenggara (filter status, cari nama/lokasi)
+/// + aksi per kartu: edit draft, hapus draft, pendaftar, dampak.
 class OrganizerActivitiesScreen extends StatefulWidget {
-  const OrganizerActivitiesScreen({super.key, required this.active});
+  const OrganizerActivitiesScreen({
+    super.key,
+    required this.active,
+    this.onChanged,
+  });
+
   final bool active;
 
+  final VoidCallback? onChanged;
+
   @override
-  State<OrganizerActivitiesScreen> createState() => _OrganizerActivitiesScreenState();
+  State<OrganizerActivitiesScreen> createState() =>
+      OrganizerActivitiesScreenState();
 }
 
-class _OrganizerActivitiesScreenState extends State<OrganizerActivitiesScreen> {
-  final _key = GlobalKey<AsyncListViewState<Activity>>();
+class OrganizerActivitiesScreenState extends State<OrganizerActivitiesScreen> {
+  late final _service = OrganizerService.of(context);
+  late Future<List<Activity>> _future = _service.activities();
+  final _search = TextEditingController();
+  String _query = '';
+  String? _filter;
+
+  static const _filters = <String?, String>{
+    null: 'Semua',
+    ActivityStatus.draft: 'Menunggu tinjauan',
+    ActivityStatus.published: 'Terbit',
+    ActivityStatus.archived: 'Diarsipkan',
+  };
+
+  Future<void> reload() async {
+    final next = _service.activities();
+    setState(() {
+      _future = next;
+    });
+    try {
+      await next;
+    } catch (_) {}
+  }
 
   @override
   void didUpdateWidget(covariant OrganizerActivitiesScreen old) {
     super.didUpdateWidget(old);
-    if (widget.active && !old.active) _key.currentState?.reload();
+    if (widget.active && !old.active) reload();
   }
 
-  Future<List<Activity>> _load() async => [
-    for (final a in await context.read<ApiClient>().get('organizer/activities/') as List)
-      Activity.fromJson(a as Map<String, dynamic>),
-  ];
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  bool _matches(Activity a) {
+    if (_filter != null && a.status != _filter) return false;
+    if (_query.isEmpty) return true;
+    return '${a.nama} ${a.namaLokasi} ${a.kota} ${a.kategori}'
+        .toLowerCase()
+        .contains(_query);
+  }
+
+  Future<void> _changed() async {
+    widget.onChanged?.call();
+    await reload();
+  }
+
+  Future<void> _edit(Activity a) async {
+    Activity fresh;
+    try {
+      fresh = await _service.activity(a.id);
+    } on ApiException catch (e) {
+      if (mounted) showSnack(context, e.message, error: true);
+      await _changed();
+      return;
+    }
+    if (!mounted) return;
+    if (!fresh.isDraft) {
+      showSnack(
+        context,
+        'Kegiatan ini sudah ditinjau admin dan tidak dapat diedit lagi.',
+        error: true,
+      );
+      await _changed();
+      return;
+    }
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => ActivityFormScreen(existing: fresh)),
+    );
+    if (mounted) await _changed();
+  }
+
+  Future<void> _delete(Activity a) async {
+    if (!await confirm(context, 'Hapus draft kegiatan ini?') || !mounted)
+      return;
+    await guarded(context, () async {
+      await _service.deleteActivity(a.id);
+    }, success: 'Draft dihapus.');
+    if (mounted) await _changed();
+  }
+
+  Future<void> _open(Widget screen) async {
+    await Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
+    if (mounted) await _changed();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return AsyncListView<Activity>(
-      key: _key,
-      load: _load,
-      emptyText: 'Belum ada kegiatan.\nAjukan kegiatan pertamamu dengan tombol di bawah.',
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
-      itemBuilder: (context, a, reload) => _OrganizerActivityCard(activity: a, reload: reload),
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+          child: Column(
+            children: [
+              TextField(
+                controller: _search,
+                decoration: InputDecoration(
+                  hintText: 'Cari kegiatan…',
+                  prefixIcon: const Icon(Icons.search),
+                  isDense: true,
+                  suffixIcon: _query.isEmpty
+                      ? null
+                      : IconButton(
+                          tooltip: 'Hapus pencarian',
+                          icon: const Icon(Icons.clear),
+                          onPressed: () => setState(() {
+                            _search.clear();
+                            _query = '';
+                          }),
+                        ),
+                ),
+                onChanged: (v) =>
+                    setState(() => _query = v.trim().toLowerCase()),
+              ),
+              const SizedBox(height: 8),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  children: [
+                    for (final f in _filters.entries)
+                      ChoiceChip(
+                        label: Text(f.value),
+                        selected: _filter == f.key,
+                        onSelected: (_) => setState(() => _filter = f.key),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        Expanded(
+          child: FutureBuilder<List<Activity>>(
+            future: _future,
+            builder: (context, snap) {
+              if (snap.connectionState != ConnectionState.done) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              if (snap.hasError)
+                return ErrorState(message: '${snap.error}', onRetry: reload);
+              final all = snap.data!;
+              final items = all.where(_matches).toList();
+              final emptyText = all.isEmpty
+                  ? 'Belum ada kegiatan.\nAjukan kegiatan pertamamu dengan tombol di bawah.'
+                  : _query.isNotEmpty
+                  ? 'Tidak ada hasil untuk "$_query".'
+                  : 'Tidak ada kegiatan pada status ini.';
+              return RefreshIndicator(
+                onRefresh: reload,
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 88),
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Text(
+                        '${items.length} kegiatan',
+                        style: Theme.of(context).textTheme.labelMedium,
+                      ),
+                    ),
+                    if (items.isEmpty)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 48),
+                        child: Center(
+                          child: Text(
+                            emptyText,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: Theme.of(context).hintColor,
+                            ),
+                          ),
+                        ),
+                      ),
+                    for (final a in items)
+                      _OrganizerActivityCard(
+                        activity: a,
+                        onEdit: () => _edit(a),
+                        onDelete: () => _delete(a),
+                        onApplications: () =>
+                            _open(ApplicationsScreen(activity: a)),
+                        onImpact: () => _open(ImpactScreen(activity: a)),
+                      ),
+                  ],
+                ),
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
 }
 
 class _OrganizerActivityCard extends StatelessWidget {
-  const _OrganizerActivityCard({required this.activity, required this.reload});
+  const _OrganizerActivityCard({
+    required this.activity,
+    required this.onEdit,
+    required this.onDelete,
+    required this.onApplications,
+    required this.onImpact,
+  });
   final Activity activity;
-  final Future<void> Function() reload;
-
-  static const _labels = {'draft': 'Menunggu tinjauan admin', 'published': 'Terbit', 'archived': 'Diarsipkan'};
+  final VoidCallback onEdit;
+  final VoidCallback onDelete;
+  final VoidCallback onApplications;
+  final VoidCallback onImpact;
 
   @override
   Widget build(BuildContext context) {
     final a = activity;
-    return AppCard(
+    final impact = a.impact;
+    return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                Expanded(child: Text(a.nama, style: Theme.of(context).textTheme.titleMedium)),
-                StatusChip(a.status, _labels[a.status] ?? a.status),
+                Expanded(
+                  child: Text(
+                    a.nama,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ),
+                StatusChip(a.status, a.statusLabel),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 6),
             Text(formatDate(a.tanggalMulai)),
             Text('${a.namaLokasi}, ${a.kota}'),
             Text(
               'Kuota ${a.kuota} · ${a.jumlahPendaftar} pendaftar'
               '${a.pendaftarMenunggu > 0 ? ' (${a.pendaftarMenunggu} menunggu)' : ''}',
             ),
-            const SizedBox(height: 8),
+            if (impact != null) Text('Dampak: ${impact.summaryLine}'),
+            const SizedBox(height: 6),
             Wrap(
               spacing: 4,
               children: [
-                if (a.status == 'draft') ...[
+                if (a.isDraft) ...[
                   TextButton.icon(
                     icon: const Icon(Icons.edit, size: 18),
                     label: const Text('Edit'),
-                    onPressed: () async {
-                      await Navigator.push(context, MaterialPageRoute(builder: (_) => ActivityFormScreen(existing: a)));
-                      await reload();
-                    },
+                    onPressed: onEdit,
                   ),
                   TextButton.icon(
-                    style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
+                    style: TextButton.styleFrom(
+                      foregroundColor: Theme.of(context).colorScheme.error,
+                    ),
                     icon: const Icon(Icons.delete_outline, size: 18),
                     label: const Text('Hapus'),
-                    onPressed: () async {
-                      if (!await confirm(context, 'Hapus draft kegiatan ini?') || !context.mounted) return;
-                      await guarded(context, () async {
-                        await context.read<ApiClient>().delete('organizer/activities/${a.id}/');
-                      }, success: 'Draft dihapus.');
-                      await reload();
-                    },
+                    onPressed: onDelete,
                   ),
                 ],
-                if (a.status == 'published')
+                if (a.isPublished)
                   TextButton.icon(
                     icon: const Icon(Icons.groups, size: 18),
                     label: const Text('Pendaftar'),
-                    onPressed: () async {
-                      await Navigator.push(context, MaterialPageRoute(builder: (_) => ApplicationsScreen(activity: a)));
-                      await reload();
-                    },
+                    onPressed: onApplications,
                   ),
                 if (a.bisaCatatDampak)
                   TextButton.icon(
                     icon: const Icon(Icons.eco, size: 18),
-                    label: Text(a.dampak == null ? 'Catat dampak' : 'Lihat dampak'),
-                    onPressed: () async {
-                      await Navigator.push(context, MaterialPageRoute(builder: (_) => ImpactScreen(activity: a)));
-                      await reload();
-                    },
+                    label: Text(
+                      a.dampak == null ? 'Catat dampak' : 'Lihat dampak',
+                    ),
+                    onPressed: onImpact,
                   ),
               ],
             ),
