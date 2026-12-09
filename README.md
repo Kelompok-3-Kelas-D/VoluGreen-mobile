@@ -20,8 +20,9 @@ Relawan dapat mencari dan mendaftar kegiatan seperti aksi bersih lingkungan, urb
 
 - Repositori web (Django + REST API): https://github.com/Kelompok-3-Kelas-D/VoluGreen
 - Situs web / server API (PWS): https://rayhan-fairuz51-volugreen.pws.cs.ui.ac.id/
-- Desain Figma: https://www.figma.com/design/ffTeu2AFsZg3GF3bK5UDJX/VoluGreen---UI-UX-Design
-- APK terbaru: https://github.com/Kelompok-3-Kelas-D/VoluGreen-mobile/releases/latest/download/VoluGreen.apk
+- Desain Figma (aplikasi mobile): https://www.figma.com/design/5fkRXxSESIFGCkPWho24Tr/VoluGreen-mobile---UI-UX-Design?node-id=0-1
+- Video promosi: https://drive.google.com/drive/folders/1fz8E0g_2HJ4vKNnbVM0qBFsEUhugnZAB
+- APK terbaru (v1.2.1): https://github.com/Kelompok-3-Kelas-D/VoluGreen-mobile/releases/latest/download/VoluGreen.apk
 - Halaman rilis: https://github.com/Kelompok-3-Kelas-D/VoluGreen-mobile/releases
 - Kebijakan privasi: [PRIVACY.md](PRIVACY.md) (juga tersedia di aplikasi: Profil → Kebijakan privasi)
 
