@@ -56,6 +56,40 @@ Kode bersama: `lib/core` (klien HTTP, model, state sesi) dan `lib/widgets` (daft
 - Profil menampilkan data akun dan status verifikasi organisasi. Relawan dan penyelenggara bisa mengubah profil, dan semua peran bisa mengganti kata sandi atau keluar.
 - Aplikasi memulihkan sesi saat dibuka dan menyimpan token pengganti setelah kata sandi diperbarui. Tamu bisa membuka Jelajah dari layar masuk.
 
+## 🗺️ Modul 2 — Eksplorasi & Pemetaan
+
+| File (`lib/screens/explore/`) | Isi |
+| --- | --- |
+| `explore_screen.dart` | Jelajah kegiatan: cari (`q`), filter kategori, kota, periode, dan rentang tanggal (`GET activities/`), tampilan daftar atau peta OpenStreetMap, urutan "Terdekat" memakai GPS perangkat |
+| `activity_detail_screen.dart` | Detail kegiatan (`GET activities/<id>/`): sampul, jadwal, kuota, peta lokasi, simpan/hapus arsip (`PUT`/`DELETE bookmarks/<id>/`), tombol daftar dan laporkan |
+| `bookmarks_screen.dart` | Arsip kegiatan yang disimpan relawan (`GET bookmarks/`) |
+
+Tamu bisa membuka daftar, peta, dan detail tanpa masuk. Aksi daftar dan arsip meminta pengguna masuk dulu.
+
+## 🤝 Modul 3 — Alur Relawan
+
+| File (`lib/screens/volunteer/`) | Isi |
+| --- | --- |
+| `volunteer_shell.dart` | Navigasi bawah relawan: Jelajah, Pendaftaran, Riwayat, Profil |
+| `register_form_screen.dart` | Form daftar kegiatan (`POST volunteer/activities/<id>/register/`) dan ubah data pendaftaran (`PATCH volunteer/registrations/<uuid>/`) |
+| `registrations_screen.dart` | Daftar pendaftaran: ringkasan jumlah per status, cari, filter status (`?status=`), detail, ubah, dan batalkan (`…/cancel/`) |
+| `history_screen.dart` | Riwayat partisipasi dan metrik dampak (total kegiatan, total jam) dari `GET volunteer/history/`, serta refleksi per kegiatan (`…/reflection/`) |
+| `volunteer_ui.dart` | Komponen tampilan khusus relawan di atas token desain bersama |
+
+## 🙋 Modul 4 — Dashboard Penyelenggara
+
+| File (`lib/screens/organizer/`) | Isi |
+| --- | --- |
+| `organizer_models.dart` | Model `OrganizerSummary`, `ImpactReport`, `ActivityInput`, status kegiatan dan pendaftar, serta aturan validasi (`ActivityRules`, `ImpactRules`, `ApplicationRules`) yang sama dengan server |
+| `organizer_service.dart` | `OrganizerService`: satu metode per endpoint `organizer/…` plus `categories/` untuk form |
+| `organizer_shell.dart` | Navigasi bawah: Ringkasan, Kegiatan, Profil, dengan badge jumlah yang perlu ditindak |
+| `organizer_summary_page.dart` | Dashboard: angka utama, diagram status kegiatan, pintasan ke kegiatan (`GET organizer/summary/`) |
+| `organizer_activities_screen.dart` | Daftar kegiatan milik penyelenggara: filter status, cari, ubah/hapus draft, buka pendaftar dan dampak |
+| `activity_form_screen.dart` | Form ajukan/ubah kegiatan (`POST`/`PUT organizer/activities/`) dengan pilihan kategori, tanggal, kuota, dan validasi lokal |
+| `applications_screen.dart` | Tinjau pendaftar (`…/applications/`): terima/tolak sebelum acara, tandai hadir/tidak hadir setelahnya (`PATCH organizer/applications/<uuid>/`) |
+| `impact_screen.dart` | Catat dan ubah dampak kegiatan (sampah, pohon, area) lewat `GET`/`PUT …/impact/` |
+| `organizer_widgets.dart` | Diagram status bertumpuk dan dialog tolak pendaftar dengan catatan |
+
 ## ⚙️ Modul 5 — Admin Panel & Integrasi Data
 
 | File (`lib/screens/admin/`) | Isi |
